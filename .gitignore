@@ -1,0 +1,25 @@
+# ── Node / Vite ──────────────────────────────────────
+node_modules/
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# ── Secrets & local env ──────────────────────────────
+# The frontend holds NO secrets (NFR-002). Only non-secret VITE_ config is
+# allowed, and even that stays out of git. Never put a token here.
+.env
+.env.*
+!.env.example
+*.local
+
+# ── OS / editor ──────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+*.swp
+.vscode/*
+!.vscode/extensions.json
+
+# ── Coverage ─────────────────────────────────────────
+coverage/

@@ -36,7 +36,7 @@ scenario: `?u=@mock:<scenario>` (e.g. `?u=@mock:unmeasurable`).
 
 The mock module (`src/dev/`) is reached only behind `import.meta.env.DEV`, so it and all
 of its fake data are **tree-shaken out of the production bundle**; `scripts/check-bundle.sh`
-fails the build if the `@mock:` sentinel ever appears in `dist/`.
+fails the build if any dev-mock content appears in `dist/`.
 
 ## Contract types
 `src/api/types.ts` is generated from the backend's published OpenAPI contract,

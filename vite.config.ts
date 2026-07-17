@@ -1,8 +1,13 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs'
 import { type Plugin, defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { headersFile, metaCsp } from './src/security/csp'
+
+// The app version — single source of truth is package.json (lockstep with the backend,
+// see CONTRIBUTING.md). Injected as a compile-time constant so it lands in the bundle.
+const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }).version
 
 // FE-13 — inject the strict CSP at build time only (dev needs inline for HMR):
 //  • a <meta http-equiv> tag for the directives meta supports, and
@@ -37,6 +42,9 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), cspPlugin(apiOrigin)],
+    define: {
+      __APP_VERSION__: JSON.stringify(appVersion),
+    },
     server: {
       // Dev-only: proxy the API under /api so the browser only ever makes a
       // same-origin call (no CORS). Matches the .env.example recommendation;

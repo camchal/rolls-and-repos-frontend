@@ -1,4 +1,5 @@
 import { useSearchParams } from './app/url'
+import { VersionBadge } from './app/VersionBadge'
 import { HomePage } from './pages/HomePage'
 import { SharePage } from './pages/SharePage'
 
@@ -20,6 +21,7 @@ export default function App() {
           <HomePage initialUsername={username} />
         )}
       </main>
+      <VersionBadge />
     </div>
   )
 }

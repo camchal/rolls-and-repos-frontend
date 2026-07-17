@@ -4,7 +4,13 @@ name: ci
 # OpenAPI→types drift gate. Any failure fails the build (QA-13, NFR-006). Runs on
 # push; branch-protection "required checks" is unavailable on the free private-repo
 # plan, so these workflows ARE the enforcement mechanism.
-on: [push, workflow_dispatch]
+# push covers every branch (develop / task/** / release/**); pull_request adds the
+# gate on PRs into the integration + historical branches (CONTRIBUTING.md).
+on:
+  push:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -19,7 +19,7 @@
   --hrl-gold: #d4af37;
   --hrl-gold-bright: #f4d874;
   --hrl-gold-deep: #a67c1a;
-  --hrl-bg: #17110c;
+  --hrl-bg: #0c0b0a;
   --hrl-parchment: #f3e9d2;
   --hrl-ink: #f1e6cf;
 
@@ -30,29 +30,10 @@
   min-height: 100%;
   padding: clamp(1.25rem, 4vw, 3rem);
   background:
-    radial-gradient(130% 90% at 50% -10%, rgba(212, 175, 55, 0.16), transparent 62%),
-    radial-gradient(90% 70% at 50% 120%, rgba(30, 58, 138, 0.24), transparent 60%),
+    radial-gradient(130% 90% at 50% -10%, rgba(212, 175, 55, 0.12), transparent 60%),
     var(--hrl-bg);
   color: var(--hrl-ink);
   font-family: "Trajan Pro", "Cinzel", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-}
-
-/* --- Heraldic quartered ground (crimson / royal blue diagonal quarters) ------ */
-.hrl__quarters {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background:
-    conic-gradient(
-      from 90deg at 50% 50%,
-      rgba(140, 28, 43, 0.42) 0deg 90deg,
-      rgba(30, 58, 138, 0.42) 90deg 180deg,
-      rgba(140, 28, 43, 0.42) 180deg 270deg,
-      rgba(30, 58, 138, 0.42) 270deg 360deg
-    );
-  mask-image: radial-gradient(120% 120% at 50% 40%, #000 30%, transparent 92%);
-  opacity: 0.55;
-  pointer-events: none;
 }
 
 /* --- Faint fleur-de-lis motif tiled across the field ------------------------ */
@@ -163,7 +144,8 @@
 
 .hrl__login {
   margin: 0;
-  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-size: clamp(1.3rem, 3.2vw, 2.3rem);
+  overflow-wrap: anywhere;
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -221,9 +203,9 @@
   gap: 0.1rem;
   flex: 0 0 auto;
   margin-left: auto;
-  padding: 0.85rem 1.5rem 0.7rem;
-  /* Shield / escutcheon silhouette. */
-  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  padding: 0.85rem 1.5rem 1.5rem;
+  /* Shield / escutcheon silhouette (point starts low so the tier name clears it). */
+  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
   border: 2px solid var(--rank-accent, var(--hrl-gold));
   background:
     linear-gradient(180deg, rgba(20, 15, 10, 0.65), rgba(20, 15, 10, 0.92)),
@@ -349,6 +331,7 @@
 }
 
 .hrl__code {
+  margin: 0;
   font-size: 1.05rem;
   font-weight: 900;
   letter-spacing: 0.3em;
@@ -447,4 +430,43 @@
       opacity: 1;
     }
   }
+}
+
+/* --- Sheet-level badges: Beyond Measure / Eternal Streak ------------------- */
+.hrl__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.hrl__badge {
+  padding: 0.24rem 0.6rem;
+  border: 1px solid var(--hrl-gold-deep);
+  border-radius: 3px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #170f07;
+  background: linear-gradient(180deg, var(--hrl-gold-bright), var(--hrl-gold-deep));
+  box-shadow: 0 0 12px -3px var(--hrl-gold);
+}
+
+/* Partial (FR-018): a subdued variant of the pennant flag, uncoloured by tier. */
+.hrl__flag--partial {
+  border-color: rgba(212, 175, 55, 0.4);
+  color: rgba(243, 233, 210, 0.68);
+  box-shadow: none;
+}
+
+/* --- Proclamation footer (calibration / rank stamps) ---------------------- */
+.hrl__foot {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.6rem;
+  text-align: center;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: rgba(243, 233, 210, 0.5);
 }

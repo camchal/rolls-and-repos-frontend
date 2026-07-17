@@ -1,13 +1,17 @@
-// FE-10 — composes the full character sheet (FR-031) as a 16-bit JRPG "STATUS" window:
-// framed portrait + login, class banner, LV badge, overall-rank gem, and the six
-// ability cards. Pure presenter — displays backend fields with ZERO derivation
-// (ADR-0011); the only logic is the rank-theme lookup and a presentation-derived
-// "Beyond Measure" badge when any stat is unmeasurable (FR-017).
+// FE-10 — the character sheet (FR-031), styled as a royal heraldic proclamation:
+// a near-black heraldic ground, draped banners flanking a gold-signet portrait, and
+// six slanted pennant stat panels. Pure presenter — displays backend fields with ZERO
+// derivation (ADR-0011); the only logic is the rank-theme lookup and the presentation-
+// derived Beyond Measure / Eternal Streak badges (FR-017, FR-019).
+//
+// Every colour, gradient, clip-path, transform and glow lives in heraldry.css as a class
+// (no inline style, SEC-018). A pennant's gilded shine is keyed to its stat's tier via
+// the rank-theme variables (var(--rank-accent) / var(--rank-glow) set by
+// rankTier().className) — never a hardcoded per-tier colour.
 
 import type { CharacterSheet as CharacterSheetModel } from '../../api/model'
-import { AbilityScoreCard } from './AbilityScoreCard'
 import { Avatar } from './Avatar'
-import { ClassBadge } from './ClassBadge'
+import './heraldry.css'
 import { rankTier } from './rankTheme'
 
 interface CharacterSheetProps {
@@ -21,50 +25,97 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
   const eternalStreak = sheet.abilities.some((ability) => ability.eternal === true)
 
   return (
-    <section aria-label={`Character sheet for ${sheet.login}`} className="jrpg-window jrpg-sheet">
-      <header className="jrpg-sheet__head">
-        <div className="jrpg-portrait">
+    <section className="hrl" aria-label={`Character sheet for ${sheet.login}`}>
+      <div className="hrl__fleur" aria-hidden="true" />
+
+      <header className="hrl__header">
+        <div className="hrl__drape hrl__drape--left" aria-hidden="true" />
+        <div className="hrl__drape hrl__drape--right" aria-hidden="true" />
+
+        <div className="hrl__portrait">
+          <div className="hrl__portrait-ring" aria-hidden="true" />
           <Avatar avatarUrl={sheet.avatarUrl} login={sheet.login} />
         </div>
-        <div>
-          <h2 className="jrpg-name font-pixel">{sheet.login}</h2>
-          <div className="jrpg-sheet__meta">
-            <ClassBadge characterClass={sheet.class} />
-            <span className="jrpg-lv font-pixel" aria-label={`Level ${sheet.level}`}>
-              Lv <b>{sheet.level}</b>
+
+        <div className="hrl__marquee">
+          <h2 className="hrl__login">
+            <span className="hrl__at" aria-hidden="true">@</span>
+            {sheet.login}
+          </h2>
+          <p className="hrl__subline">
+            <span className="hrl__class">{sheet.class}</span>
+            <span className="hrl__sep" aria-hidden="true">&#10022;</span>
+            <span className="hrl__level" aria-label={`Level ${sheet.level}`}>
+              Level <span className="hrl__level-num">{sheet.level}</span>
             </span>
-          </div>
-          <div className="jrpg-badges">
-            <span className={`jrpg-gem ${overall.className}`}>{overall.name}</span>
-            {beyondMeasure && (
-              <span
-                className="jrpg-gem beyond-measure"
-                title="So active that GitHub couldn't fully measure this profile"
-              >
-                Beyond Measure
-              </span>
-            )}
-            {eternalStreak && (
-              <span
-                className="jrpg-gem beyond-measure"
-                title="A contribution streak that runs past GitHub's one-year measurement window"
-              >
-                Eternal Streak
-              </span>
-            )}
-          </div>
+          </p>
+          {(beyondMeasure || eternalStreak) && (
+            <div className="hrl__badges">
+              {beyondMeasure && (
+                <span
+                  className="hrl__badge"
+                  title="So active that GitHub could not fully measure this profile"
+                >
+                  Beyond Measure
+                </span>
+              )}
+              {eternalStreak && (
+                <span
+                  className="hrl__badge"
+                  title="A contribution streak that runs past GitHub's one-year measurement window"
+                >
+                  Eternal Streak
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className={`hrl__rank ${overall.className}`}>
+          <span className="hrl__rank-crest" aria-hidden="true">&#10022;</span>
+          <span className="hrl__rank-label">Rank</span>
+          <span className="hrl__rank-value">{sheet.overallRank}</span>
+          <span className="hrl__rank-name">{overall.name}</span>
         </div>
       </header>
 
-      <ul className="jrpg-grid">
-        {sheet.abilities.map((ability) => (
-          <li key={ability.ability}>
-            <AbilityScoreCard ability={ability} />
-          </li>
-        ))}
+      <ul className="hrl__stats">
+        {sheet.abilities.map((ability) => {
+          const tier = rankTier(ability.tierIndex)
+          return (
+            <li key={ability.ability} className={`hrl__panel ${tier.className}`}>
+              <div className="hrl__panel-skew">
+                <span className="hrl__crest" aria-hidden="true">&#10022;</span>
+                <div className="hrl__panel-inner">
+                  <div className="hrl__panel-top">
+                    <h3 className="hrl__code">{ability.ability}</h3>
+                    <span className="hrl__tier">{tier.name}</span>
+                  </div>
+
+                  <div className="hrl__value" aria-hidden={ability.unmeasurable ? 'true' : undefined}>
+                    {ability.unmeasurable ? (
+                      <span className="hrl__infinity" aria-label="beyond measure">
+                        &#8734;
+                      </span>
+                    ) : (
+                      ability.value
+                    )}
+                  </div>
+
+                  <div className="hrl__metric">{ability.drivingMetric}</div>
+
+                  {ability.eternal ? <div className="hrl__flag">Eternal</div> : null}
+                  {ability.partial ? <div className="hrl__flag hrl__flag--partial">Partial</div> : null}
+
+                  {ability.explanation ? <p className="hrl__explain">{ability.explanation}</p> : null}
+                </div>
+              </div>
+            </li>
+          )
+        })}
       </ul>
 
-      <footer className="jrpg-foot">
+      <footer className="hrl__foot">
         {uncalibrated && <span>Scores are uncalibrated. </span>}
         <span>
           calibration {sheet.calibrationVersion} · rank {sheet.rankVersion}

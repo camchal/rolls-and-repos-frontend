@@ -1,0 +1,47 @@
+import { render, screen, within } from '@testing-library/react'
+import { sampleSheet } from '../../test/fixtures'
+import { CharacterSheet } from './CharacterSheet'
+
+describe('CharacterSheet (FE-10)', () => {
+  it('displays login, class, level, overall rank, and all six abilities (FR-031)', () => {
+    const { container } = render(<CharacterSheet sheet={sampleSheet} />)
+    expect(screen.getByRole('heading', { name: 'octocat' })).toBeInTheDocument()
+    expect(screen.getByText('Bard')).toBeInTheDocument()
+    expect(screen.getByText(/level 12/i)).toBeInTheDocument()
+
+    // overallRank 5 → Mythic in the header (the CHA card also shows tier 5 by FR-051).
+    const header = container.querySelector('header')
+    expect(header).not.toBeNull()
+    expect(within(header!).getByText('Mythic')).toBeInTheDocument()
+
+    const region = screen.getByRole('region', { name: /character sheet for octocat/i })
+    for (const code of ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']) {
+      expect(within(region).getByRole('heading', { name: code })).toBeInTheDocument()
+    }
+  })
+
+  it('renders a hardened avatar img for a safe CDN url', () => {
+    render(<CharacterSheet sheet={sampleSheet} />)
+    const img = screen.getByRole('img', { name: /octocat's github avatar/i })
+    expect(img).toHaveAttribute('src', sampleSheet.avatarUrl)
+    expect(img).toHaveAttribute('loading', 'lazy')
+    expect(img).toHaveAttribute('referrerpolicy', 'no-referrer')
+  })
+
+  it('falls back to an initial placeholder when the avatar url is unsafe', () => {
+    render(<CharacterSheet sheet={{ ...sampleSheet, avatarUrl: 'http://evil.example/x.png' }} />)
+    expect(screen.queryByRole('img', { name: /github avatar/i })).not.toBeInTheDocument()
+    const placeholder = screen.getByRole('img', { name: /octocat avatar placeholder/i })
+    expect(placeholder).toHaveTextContent('O')
+  })
+
+  it('uses no inline styles anywhere (SEC-018 / CSP style-src self)', () => {
+    const { container } = render(<CharacterSheet sheet={sampleSheet} />)
+    expect(container.querySelector('[style]')).toBeNull()
+  })
+
+  it('flags an uncalibrated sheet', () => {
+    render(<CharacterSheet sheet={sampleSheet} />)
+    expect(screen.getByText(/scores are uncalibrated/i)).toBeInTheDocument()
+  })
+})

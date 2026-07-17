@@ -1,12 +1,15 @@
-import { useSearchParams } from './app/url'
+import { setQuery, useSearchParams } from './app/url'
 import { VersionBadge } from './app/VersionBadge'
+import { AboutPage } from './pages/AboutPage'
 import { HomePage } from './pages/HomePage'
 import { SharePage } from './pages/SharePage'
 
 export default function App() {
   const params = useSearchParams()
   const username = params.get('u') ?? ''
-  const isShare = params.get('view') === 'share' && username.length > 0
+  const view = params.get('view')
+  const isAbout = view === 'about'
+  const isShare = view === 'share' && username.length > 0
 
   return (
     <div className="min-h-screen">
@@ -14,8 +17,19 @@ export default function App() {
         <header className="mb-6 text-center">
           <h1 className="jrpg-title font-pixel text-4xl">Rolls &amp; Repos</h1>
           <p className="jrpg-subtitle mt-1 text-sm">A GitHub profile, rolled as a D&amp;D character.</p>
+          {!isAbout && (
+            <button
+              type="button"
+              className="mt-2 text-xs text-slate-400 underline hover:text-slate-200"
+              onClick={() => setQuery({ view: 'about' })}
+            >
+              How scores work
+            </button>
+          )}
         </header>
-        {isShare ? (
+        {isAbout ? (
+          <AboutPage />
+        ) : isShare ? (
           <SharePage username={username} />
         ) : (
           <HomePage initialUsername={username} />

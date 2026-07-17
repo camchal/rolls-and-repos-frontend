@@ -218,6 +218,17 @@
   box-shadow: 0 0 6px var(--rank-glow);
 }
 
+/* A middle fill for the About page spread bars (typical dev to strong dev). */
+.jrpg-seg--mid {
+  background: rgba(232, 193, 90, 0.32);
+}
+
+/* About page bars sit outside a tier context, so give them a gold accent. */
+.about-spread {
+  --rank-accent: #e8c15a;
+  --rank-glow: rgba(232, 193, 90, 0.6);
+}
+
 /* Partial ribbon (CON derived from age alone, FR-018) */
 .jrpg-ribbon {
   position: absolute;

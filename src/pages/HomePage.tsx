@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { useCharacter } from '../api/useCharacter'
 import { setQuery, shareUrl } from '../app/url'
+import { DevScenarioPicker } from '../dev/DevScenarioPicker'
 import { CharacterResult } from '../features/character/CharacterResult'
 import { ShareBar } from '../features/character/ShareBar'
 import { UsernameForm } from '../features/lookup/UsernameForm'
@@ -23,6 +24,7 @@ export function HomePage({ initialUsername = '' }: HomePageProps) {
 
   return (
     <div className="flex flex-col gap-6">
+      {import.meta.env.DEV && <DevScenarioPicker onSelect={handleSubmit} />}
       <p className="text-slate-600">
         Enter a GitHub username to roll their D&amp;D character sheet.
       </p>

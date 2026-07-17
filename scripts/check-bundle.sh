@@ -23,4 +23,12 @@ if grep -rIEn 'gh[posur]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist; th
   exit 1
 fi
 
-echo "Bundle OK: no source maps, no token patterns."
+# The dev-only mock data service must be tree-shaken out of production. The `@mock:`
+# routing sentinel is the canary: if it appears in dist/, the mock path (and its fake
+# data) leaked into the shipped bundle.
+if grep -rIn '@mock:' dist; then
+  echo "error: dev mock routing (@mock:) leaked into the production bundle." >&2
+  exit 1
+fi
+
+echo "Bundle OK: no source maps, no token patterns, no dev mocks."

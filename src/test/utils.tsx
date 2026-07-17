@@ -2,9 +2,12 @@ import type { ReactElement } from 'react'
 import { render } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
-/** A QueryClient with retries off, so error/success states settle immediately. */
+/**
+ * A QueryClient for tests. retryDelay:0 keeps the hook's own retry predicate
+ * (which retries transient outcomes like 503) instant instead of backing off.
+ */
 export function createTestQueryClient(): QueryClient {
-  return new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return new QueryClient({ defaultOptions: { queries: { retry: false, retryDelay: 0 } } })
 }
 
 /** Render `ui` inside a fresh QueryClientProvider. */

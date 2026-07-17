@@ -1,0 +1,46 @@
+name: ci
+
+# App pipeline: type-check, lint (a11y + no-danger gates), test, build — plus the
+# OpenAPI→types drift gate. Any failure fails the build (QA-13, NFR-006). Runs on
+# push; branch-protection "required checks" is unavailable on the free private-repo
+# plan, so these workflows ARE the enforcement mechanism.
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: build & test (frontend)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - name: Install (locked)
+        run: npm ci
+      - name: Type-check
+        run: npm run typecheck
+      - name: Lint (react/no-danger + jsx-a11y fail the build)
+        run: npm run lint
+      - name: Test (Vitest + RTL)
+        run: npm test
+      - name: Build (production bundle)
+        run: npm run build
+
+  contract-types-drift:
+    name: OpenAPI types drift (FE-2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - name: Regenerate types from the vendored contract
+        run: npm run gen:types
+      - name: Fail if the committed types drifted from the contract
+        run: git diff --exit-code src/api/types.ts

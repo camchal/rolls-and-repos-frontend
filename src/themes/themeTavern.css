@@ -1,0 +1,453 @@
+/* Tavern theme — a cozy adventurers-guild quest board / ledger.
+ *
+ * Warm wood planks, tan leather plaques, brass & bronze fittings and candle-amber
+ * light on a slightly dark warm ground. The LAYOUT mirrors the approved Neon Arcade
+ * theme (marquee header + six slanted parallelogram stat panels with big numerals);
+ * only the skin changed — no neon, no scanlines, no chrome.
+ *
+ * All colour, gradient, clip-path, transform, glow and animation lives here as classes
+ * so the component carries NO inline style attribute (react/forbid-dom-props) and the
+ * production CSP stays `style-src 'self'` (SEC-018).
+ *
+ * The rating glows are keyed to each stat's tier: the component puts
+ * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
+ * --rank-glow (from rankTheme.css) ON that element. Every border, accent and glow below
+ * reads those variables — restyled as a warm candle/brass shine, so higher tiers glow
+ * more — and NO per-tier colour is hardcoded here. */
+
+.tav {
+  --tav-wood: #5b3d24;
+  --tav-wood-dark: #3a2717;
+  --tav-leather: #a8794b;
+  --tav-leather-dark: #7a5533;
+  --tav-brass: #b08d57;
+  --tav-brass-lit: #d9b676;
+  --tav-candle: #f4c15a;
+  --tav-ink: #f3e3c6;
+  --tav-ink-soft: rgba(243, 227, 198, 0.72);
+  --tav-ink-faint: rgba(243, 227, 198, 0.5);
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  /* Vertical wood-plank ground with warm candle bloom overhead. */
+  background:
+    radial-gradient(120% 80% at 50% -12%, rgba(244, 193, 90, 0.22), transparent 62%),
+    radial-gradient(90% 70% at 50% 118%, rgba(58, 39, 23, 0.55), transparent 60%),
+    repeating-linear-gradient(
+      90deg,
+      #5b3d24 0,
+      #5b3d24 108px,
+      #593b22 108px,
+      #593b22 110px,
+      #61422a 110px,
+      #61422a 220px,
+      #573920 220px,
+      #573920 222px
+    ),
+    var(--tav-wood);
+  color: var(--tav-ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, ui-serif, serif;
+}
+
+/* --- Subtle wood-grain streaks over the planks ----------------------------- */
+.tav__grain {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      88deg,
+      rgba(58, 39, 23, 0) 0,
+      rgba(58, 39, 23, 0) 7px,
+      rgba(58, 39, 23, 0.16) 8px,
+      rgba(58, 39, 23, 0) 12px
+    ),
+    repeating-linear-gradient(
+      92deg,
+      rgba(217, 182, 118, 0) 0,
+      rgba(217, 182, 118, 0) 22px,
+      rgba(217, 182, 118, 0.05) 24px,
+      rgba(217, 182, 118, 0) 30px
+    );
+  opacity: 0.7;
+}
+
+/* --- Header / guild banner over the notice board --------------------------- */
+.tav__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: clamp(2rem, 5vw, 3rem);
+  padding: clamp(1.4rem, 3.5vw, 2.4rem) clamp(1.2rem, 3vw, 2rem) clamp(1.2rem, 3vw, 2rem);
+  /* A tan leather notice board pinned to the wood. */
+  border: 2px solid var(--tav-leather-dark);
+  border-radius: 8px;
+  background:
+    linear-gradient(165deg, rgba(168, 121, 75, 0.35), rgba(58, 39, 23, 0.55)),
+    var(--tav-leather-dark);
+  box-shadow:
+    inset 0 2px 10px rgba(255, 232, 190, 0.14),
+    inset 0 -6px 18px rgba(30, 18, 8, 0.5),
+    0 12px 26px -12px rgba(20, 12, 5, 0.7);
+}
+
+/* The hanging guild banner ribbon. */
+.tav__banner {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  padding: 0.4rem 1.6rem 0.55rem;
+  clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%);
+  background:
+    linear-gradient(180deg, var(--tav-brass-lit), var(--tav-brass) 55%, var(--tav-leather-dark));
+  border: 1px solid var(--tav-wood-dark);
+  box-shadow: 0 6px 14px -6px rgba(20, 12, 5, 0.8), inset 0 1px 2px rgba(255, 240, 210, 0.4);
+}
+
+.tav__banner-word {
+  font-size: clamp(0.62rem, 1.8vw, 0.78rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tav-wood-dark);
+  text-shadow: 0 1px 0 rgba(255, 240, 210, 0.35);
+}
+
+/* --- Portrait as a brass-framed locket ------------------------------------- */
+.tav__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 7px;
+}
+
+.tav__portrait :where(img, [role="img"]) {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--tav-wood-dark),
+    0 0 0 7px var(--tav-brass),
+    0 8px 18px -6px rgba(20, 12, 5, 0.8);
+}
+
+.tav__portrait-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Polished brass locket bezel with candle highlight. */
+  background: conic-gradient(
+    from 210deg,
+    var(--tav-brass),
+    var(--tav-brass-lit) 20%,
+    var(--tav-leather-dark) 42%,
+    var(--tav-brass) 62%,
+    var(--tav-brass-lit) 82%,
+    var(--tav-brass)
+  );
+  box-shadow: 0 0 16px -4px rgba(244, 193, 90, 0.5);
+}
+
+/* --- Marquee (login / class / level) --------------------------------------- */
+.tav__marquee {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+.tav__login {
+  margin: 0;
+  font-size: clamp(1.7rem, 5.5vw, 3.1rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  color: var(--tav-ink);
+  text-shadow:
+    0 1px 0 rgba(30, 18, 8, 0.6),
+    0 0 14px rgba(244, 193, 90, 0.35);
+}
+
+.tav__at {
+  color: var(--tav-candle);
+  text-shadow: 0 0 10px rgba(244, 193, 90, 0.6);
+}
+
+.tav__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.55rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.tav__class {
+  color: var(--tav-brass-lit);
+  text-shadow: 0 1px 0 rgba(30, 18, 8, 0.5);
+}
+
+.tav__sep {
+  color: var(--tav-ink-faint);
+}
+
+.tav__level {
+  color: var(--tav-ink-soft);
+}
+
+.tav__level-num {
+  font-size: 1.3em;
+  font-weight: 800;
+  color: var(--tav-candle);
+  text-shadow: 0 0 10px rgba(244, 193, 90, 0.45);
+}
+
+/* --- Overall-standing badge — a wax-sealed brass medallion ----------------- */
+.tav__rank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.12rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.7rem 1.5rem;
+  border: 3px solid var(--rank-accent, var(--tav-brass));
+  border-radius: 6px;
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgba(244, 193, 90, 0.16), transparent 60%),
+    linear-gradient(165deg, rgba(122, 85, 51, 0.7), rgba(58, 39, 23, 0.92));
+  box-shadow:
+    0 0 16px -2px var(--rank-glow, var(--tav-candle)),
+    inset 0 0 16px rgba(20, 12, 5, 0.6),
+    inset 0 1px 2px rgba(255, 240, 210, 0.2);
+}
+
+/* Two brass corner tacks holding the medallion to the board. */
+.tav__rank-tacks {
+  position: absolute;
+  inset: 5px 5px auto 5px;
+  height: 6px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 3px 3px, var(--tav-brass-lit) 0, var(--tav-brass) 42%, transparent 60%) left top / 8px 8px no-repeat,
+    radial-gradient(circle at 3px 3px, var(--tav-brass-lit) 0, var(--tav-brass) 42%, transparent 60%) right top / 8px 8px no-repeat;
+}
+
+.tav__rank-label {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--tav-ink-faint);
+}
+
+.tav__rank-value {
+  font-size: clamp(2rem, 6vw, 2.9rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--tav-ink);
+  text-shadow:
+    0 1px 0 rgba(20, 12, 5, 0.7),
+    0 0 14px var(--rank-glow, var(--tav-candle));
+}
+
+.tav__rank-name {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--tav-candle));
+  text-shadow: 0 1px 0 rgba(20, 12, 5, 0.6);
+}
+
+/* --- Slanted parallelogram stat plaques ------------------------------------ */
+.tav__stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: clamp(1.1rem, 2.6vw, 1.9rem);
+  margin: clamp(1.9rem, 5vw, 3rem) 0 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.tav__panel {
+  position: relative;
+}
+
+/* The skew that makes each plaque a leaning parallelogram, pinned to the board.
+ * Inner content is counter-skewed so the text stays upright. Leather face over a
+ * wood plank, warm bronze border keyed to the tier. */
+.tav__panel-skew {
+  position: relative;
+  padding: clamp(0.95rem, 2vw, 1.45rem) clamp(1.15rem, 2.4vw, 1.7rem);
+  transform: skewX(-11deg);
+  border: 2px solid var(--rank-accent, var(--tav-brass));
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255, 232, 190, 0.12), transparent 55%),
+    linear-gradient(150deg, rgba(168, 121, 75, 0.5), rgba(58, 39, 23, 0.9)),
+    var(--tav-leather-dark);
+  box-shadow:
+    0 0 12px -2px var(--rank-glow),
+    0 10px 22px -12px rgba(20, 12, 5, 0.85),
+    inset 0 1px 2px rgba(255, 240, 210, 0.18),
+    inset 0 0 20px -8px rgba(20, 12, 5, 0.6);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* Warm candle-lit top bevel along the slant (reads the tier glow). */
+.tav__panel-skew::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--rank-glow), transparent);
+  opacity: 0.85;
+}
+
+.tav__panel:hover .tav__panel-skew,
+.tav__panel:focus-within .tav__panel-skew {
+  transform: skewX(-11deg) translateY(-4px);
+  box-shadow:
+    0 0 20px 0 var(--rank-glow),
+    0 16px 28px -12px rgba(20, 12, 5, 0.9),
+    inset 0 1px 2px rgba(255, 240, 210, 0.22),
+    inset 0 0 22px -8px rgba(20, 12, 5, 0.6);
+}
+
+/* Brass corner tacks pinning the plaque to the board. */
+.tav__tack {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, var(--tav-brass-lit), var(--tav-brass) 55%, var(--tav-wood-dark) 100%);
+  box-shadow: 0 1px 2px rgba(20, 12, 5, 0.7), inset 0 0 2px rgba(255, 240, 210, 0.5);
+}
+
+.tav__tack--tl { top: 6px; left: 6px; }
+.tav__tack--tr { top: 6px; right: 6px; }
+.tav__tack--bl { bottom: 6px; left: 6px; }
+.tav__tack--br { bottom: 6px; right: 6px; }
+
+.tav__panel-inner {
+  transform: skewX(11deg);
+}
+
+.tav__panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tav__code {
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--tav-ink);
+  text-shadow: 0 1px 0 rgba(20, 12, 5, 0.6);
+}
+
+.tav__tier {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  text-shadow: 0 1px 0 rgba(20, 12, 5, 0.5);
+}
+
+/* Huge wax-stamped / branded numeral. */
+.tav__value {
+  margin: 0.35rem 0 0.1rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: var(--tav-ink);
+  text-shadow:
+    0 1px 0 rgba(20, 12, 5, 0.75),
+    0 2px 1px rgba(20, 12, 5, 0.55),
+    0 0 18px var(--rank-glow),
+    0 0 30px color-mix(in srgb, var(--rank-accent) 60%, transparent);
+}
+
+.tav__infinity {
+  font-style: normal;
+}
+
+.tav__metric {
+  margin-top: 0.15rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tav-ink-soft);
+}
+
+/* Eternal-streak marker — a small branded leather tag. */
+.tav__flag {
+  display: inline-block;
+  margin-top: 0.55rem;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--rank-accent, var(--tav-brass));
+  border-radius: 3px;
+  background: rgba(58, 39, 23, 0.55);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  box-shadow: 0 0 10px -3px var(--rank-glow), inset 0 1px 1px rgba(255, 240, 210, 0.15);
+}
+
+.tav__explain {
+  margin: 0.55rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--tav-ink-soft);
+}
+
+/* --- Motion (opt-in only) -------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tav__portrait-ring {
+    animation: tav-locket 14s linear infinite;
+  }
+
+  .tav__banner {
+    animation: tav-sway 6s ease-in-out infinite;
+    transform-origin: 50% 0;
+  }
+
+  @keyframes tav-locket {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes tav-sway {
+    0%, 100% {
+      transform: translate(-50%, -55%) rotate(-1.4deg);
+    }
+    50% {
+      transform: translate(-50%, -55%) rotate(1.4deg);
+    }
+  }
+}

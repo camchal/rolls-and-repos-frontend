@@ -4,21 +4,21 @@
 import { useEffect, useState } from 'react'
 import { setQuery } from '../app/url'
 import { GALLERY_SHEET } from './gallerySheet'
-import { ThemeHoloCard } from './ThemeHoloCard'
-import { ThemeMemphis } from './ThemeMemphis'
-import { ThemeNeonArcade } from './ThemeNeonArcade'
-import { ThemeTabletop } from './ThemeTabletop'
-import { ThemeTerminal } from './ThemeTerminal'
-import { ThemeTome } from './ThemeTome'
+import { ThemeArcane } from './ThemeArcane'
+import { ThemeDungeon } from './ThemeDungeon'
+import { ThemeHeraldry } from './ThemeHeraldry'
+import { ThemeHoard } from './ThemeHoard'
+import { ThemeParchment } from './ThemeParchment'
+import { ThemeTavern } from './ThemeTavern'
 import './themeGallery.css'
 
 const THEMES = [
-  { name: 'Neon Arcade', Component: ThemeNeonArcade },
-  { name: 'Tabletop', Component: ThemeTabletop },
-  { name: 'Memphis Pop', Component: ThemeMemphis },
-  { name: 'Holo Card', Component: ThemeHoloCard },
-  { name: 'Cyberdeck', Component: ThemeTerminal },
-  { name: 'Illuminated Tome', Component: ThemeTome },
+  { name: 'Parchment and Ink', Component: ThemeParchment },
+  { name: 'Dungeon Stone', Component: ThemeDungeon },
+  { name: 'Dragon Hoard', Component: ThemeHoard },
+  { name: 'Arcane Sigil', Component: ThemeArcane },
+  { name: 'Adventurers Guild', Component: ThemeTavern },
+  { name: 'Royal Heraldry', Component: ThemeHeraldry },
 ]
 
 export function ThemeGallery() {

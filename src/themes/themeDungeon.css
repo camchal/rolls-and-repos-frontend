@@ -1,0 +1,545 @@
+/* Dungeon theme — a cold carved-stone dungeon wall lit by torchlight.
+ *
+ * All colour, gradient, clip-path, transform, glow and animation lives here as
+ * classes so the component carries NO inline style attribute (react/forbid-dom-props)
+ * and the production CSP stays `style-src 'self'` (SEC-018).
+ *
+ * The rating glows are keyed to each stat's tier: the component puts
+ * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
+ * --rank-glow (from rankTheme.css) ON that element. Every rune border, engraved fill
+ * and torch box-shadow below reads those variables, so higher tiers glow brighter as a
+ * warm rune/torch shine. No per-tier colour is ever hardcoded here. */
+
+.dgn {
+  --dgn-stone-hi: #2c313a;
+  --dgn-stone-lo: #20242b;
+  --dgn-stone-deep: #171a20;
+  --dgn-iron: #3a3f47;
+  --dgn-iron-hi: #565c66;
+  --dgn-torch: #ff9a3c;
+  --dgn-torch-deep: #c85e1a;
+  --dgn-moss: #4a7043;
+  --dgn-ink: #e8ddca;
+  --dgn-ink-dim: #9c927f;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(80% 55% at 12% 8%, rgba(255, 154, 60, 0.16), transparent 55%),
+    radial-gradient(80% 55% at 88% 8%, rgba(255, 154, 60, 0.16), transparent 55%),
+    radial-gradient(120% 90% at 50% 120%, rgba(74, 112, 67, 0.12), transparent 60%),
+    linear-gradient(160deg, var(--dgn-stone-hi), var(--dgn-stone-lo) 55%, var(--dgn-stone-deep));
+  color: var(--dgn-ink);
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, ui-serif, serif;
+}
+
+/* --- Chiseled stone texture overlay (mortar seams + speckle) ---------------- */
+.dgn__texture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 1px, transparent 1px),
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size:
+    128px 88px,
+    128px 88px,
+    7px 7px;
+  background-position:
+    0 0,
+    0 0,
+    0 0;
+  mix-blend-mode: multiply;
+}
+
+/* --- Torch wall-sconce bloom at the top corners ---------------------------- */
+.dgn__torch {
+  position: absolute;
+  top: clamp(-3rem, -5vw, -2rem);
+  z-index: 0;
+  width: min(40vw, 18rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 154, 60, 0.5), rgba(200, 94, 26, 0.14) 55%, transparent 70%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+.dgn__torch--left {
+  left: clamp(-4rem, -6vw, -2rem);
+}
+
+.dgn__torch--right {
+  right: clamp(-4rem, -6vw, -2rem);
+}
+
+/* --- Header / dungeon-wall plaque ------------------------------------------ */
+.dgn__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-top: 0.75rem;
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1.1rem, 3vw, 2rem);
+  border: 3px solid transparent;
+  border-radius: 6px;
+  background:
+    linear-gradient(155deg, rgba(60, 66, 76, 0.9), rgba(24, 27, 33, 0.94)) padding-box,
+    linear-gradient(160deg, var(--dgn-iron-hi), var(--dgn-iron) 45%, #14161b) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 0 40px rgba(0, 0, 0, 0.6),
+    0 14px 30px -12px rgba(0, 0, 0, 0.8);
+}
+
+/* Iron rivets studding the plaque corners. */
+.dgn__header::before,
+.dgn__header::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--dgn-iron-hi), #1a1d22 70%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.dgn__header::before {
+  top: 10px;
+  left: 10px;
+}
+
+.dgn__header::after {
+  top: 10px;
+  right: 10px;
+}
+
+/* Hanging chains behind the plaque. */
+.dgn__chains {
+  position: absolute;
+  top: -0.75rem;
+  left: 0;
+  right: 0;
+  height: 0.75rem;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 46px,
+      rgba(86, 92, 102, 0.55) 46px,
+      rgba(24, 27, 33, 0.55) 50px,
+      transparent 50px,
+      transparent 96px
+    );
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  opacity: 0.7;
+}
+
+/* --- Portrait — iron-banded medallion -------------------------------------- */
+.dgn__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 7px;
+}
+
+.dgn__portrait :where(img, [role="img"]) {
+  position: relative;
+  z-index: 2;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--dgn-stone-deep),
+    0 0 0 6px var(--dgn-iron),
+    inset 0 0 18px rgba(0, 0, 0, 0.7),
+    0 0 26px rgba(255, 154, 60, 0.35);
+}
+
+/* Iron band ring around the medallion. */
+.dgn__portrait-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    #14161b,
+    var(--dgn-iron-hi) 12%,
+    #14161b 26%,
+    var(--dgn-iron) 50%,
+    var(--dgn-iron-hi) 62%,
+    #14161b 78%,
+    var(--dgn-iron) 100%
+  );
+  box-shadow: 0 0 20px rgba(255, 154, 60, 0.28), inset 0 0 10px rgba(0, 0, 0, 0.6);
+}
+
+/* Rivets dotted around the iron band. */
+.dgn__portrait-rivets {
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 4%, var(--dgn-iron-hi) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 50% 96%, var(--dgn-iron-hi) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 4% 50%, var(--dgn-iron-hi) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 96% 50%, var(--dgn-iron-hi) 1.6px, transparent 2.2px),
+    radial-gradient(circle at 16% 16%, var(--dgn-iron-hi) 1.4px, transparent 2px),
+    radial-gradient(circle at 84% 16%, var(--dgn-iron-hi) 1.4px, transparent 2px),
+    radial-gradient(circle at 16% 84%, var(--dgn-iron-hi) 1.4px, transparent 2px),
+    radial-gradient(circle at 84% 84%, var(--dgn-iron-hi) 1.4px, transparent 2px);
+}
+
+/* --- Marquee text ---------------------------------------------------------- */
+.dgn__marquee {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+.dgn__login {
+  margin: 0;
+  font-size: clamp(1.8rem, 6vw, 3.3rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: #f3ead6;
+  text-shadow:
+    0 1px 0 #000,
+    0 2px 1px rgba(0, 0, 0, 0.8),
+    0 0 18px rgba(255, 154, 60, 0.45);
+}
+
+.dgn__at {
+  color: var(--dgn-torch);
+  text-shadow: 0 0 10px rgba(255, 154, 60, 0.7);
+}
+
+.dgn__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.dgn__class {
+  color: var(--dgn-moss);
+  text-shadow: 0 0 10px rgba(74, 112, 67, 0.6);
+}
+
+.dgn__sep {
+  color: rgba(232, 221, 202, 0.35);
+}
+
+.dgn__level {
+  color: var(--dgn-torch);
+  text-shadow: 0 0 8px rgba(255, 154, 60, 0.5);
+}
+
+.dgn__level-num {
+  font-size: 1.3em;
+  font-weight: 800;
+}
+
+/* --- Overall rank plaque (reads its own tier variables) -------------------- */
+.dgn__rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.7rem 1.4rem;
+  border: 3px solid var(--rank-accent, var(--dgn-iron));
+  border-radius: 5px;
+  background:
+    linear-gradient(160deg, rgba(44, 49, 58, 0.9), rgba(23, 26, 32, 0.95));
+  box-shadow:
+    0 0 16px var(--rank-glow, rgba(255, 154, 60, 0.4)),
+    inset 0 0 18px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.dgn__rank-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--dgn-ink-dim);
+}
+
+.dgn__rank-value {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  color: #f3ead6;
+  text-shadow:
+    0 1px 0 #000,
+    0 0 12px var(--rank-glow, rgba(255, 154, 60, 0.6)),
+    0 0 26px var(--rank-glow, rgba(255, 154, 60, 0.4));
+}
+
+.dgn__rank-name {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--dgn-torch));
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* --- Slanted parallelogram stat slabs -------------------------------------- */
+.dgn__stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: clamp(1rem, 2.6vw, 1.9rem);
+  margin: clamp(1.75rem, 5vw, 3rem) 0 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.dgn__panel {
+  position: relative;
+}
+
+/* The skew that makes each slab a leaning carved-stone parallelogram. The inner
+ * content is counter-skewed so text stays upright while the stone frame stays slanted.
+ * Beveled chiseled edges come from layered inset light/dark shadows. */
+.dgn__slab {
+  position: relative;
+  padding: clamp(0.95rem, 2vw, 1.45rem) clamp(1.15rem, 2.4vw, 1.7rem);
+  transform: skewX(-11deg);
+  border: 2px solid var(--rank-accent, var(--dgn-iron));
+  border-radius: 3px;
+  background:
+    linear-gradient(150deg, rgba(60, 66, 76, 0.9), rgba(23, 26, 32, 0.96)),
+    var(--dgn-stone-lo);
+  box-shadow:
+    /* chiseled bevel */
+    inset 0 2px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6),
+    inset 2px 0 4px rgba(0, 0, 0, 0.4),
+    /* torch/rune glow keyed to tier */
+    0 0 14px -2px var(--rank-glow),
+    0 10px 22px -12px rgba(0, 0, 0, 0.9);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+/* Inset rune groove along the top edge of the slab, lit by the tier glow. */
+.dgn__slab::before {
+  content: "";
+  position: absolute;
+  inset: 5px 6px auto 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--rank-glow), transparent);
+  box-shadow: 0 0 8px var(--rank-glow), inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  opacity: 0.85;
+}
+
+/* Chiseled corner notch — carved-stone bottom-left bevel. */
+.dgn__slab::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 18px;
+  height: 18px;
+  border-left: 2px solid rgba(0, 0, 0, 0.55);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.dgn__panel:hover .dgn__slab,
+.dgn__panel:focus-within .dgn__slab {
+  transform: skewX(-11deg) translateY(-4px);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.6),
+    inset 2px 0 4px rgba(0, 0, 0, 0.4),
+    0 0 26px -1px var(--rank-glow),
+    0 16px 28px -12px rgba(0, 0, 0, 0.9);
+}
+
+/* Soft radial torch pool behind the numeral, keyed to the tier glow. */
+.dgn__slab-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 3px;
+  background: radial-gradient(60% 60% at 30% 42%, var(--rank-glow), transparent 70%);
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.dgn__slab-inner {
+  position: relative;
+  z-index: 1;
+  transform: skewX(11deg);
+}
+
+.dgn__slab-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.dgn__code {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #efe4cf;
+  text-shadow: 0 1px 0 #000, 0 0 10px var(--rank-glow);
+}
+
+.dgn__tier {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+/* Huge engraved value numeral, lit as if by torchlight. */
+.dgn__value {
+  margin: 0.35rem 0 0.1rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  color: #f4ecd8;
+  /* engraved: dark cut below, torch highlight above, tier-glow bloom */
+  text-shadow:
+    0 -1px 1px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.14),
+    0 2px 3px rgba(0, 0, 0, 0.8),
+    0 0 16px var(--rank-glow),
+    0 0 30px var(--rank-glow);
+}
+
+.dgn__infinity {
+  font-style: normal;
+}
+
+.dgn__metric {
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dgn-ink-dim);
+}
+
+.dgn__flag {
+  display: inline-block;
+  margin: 0.55rem 0.4rem 0 0;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--rank-accent, var(--dgn-iron));
+  border-radius: 2px;
+  background: rgba(23, 26, 32, 0.7);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  box-shadow: 0 0 10px -3px var(--rank-glow), inset 0 0 6px rgba(0, 0, 0, 0.6);
+}
+
+.dgn__flag--partial {
+  color: var(--dgn-ink-dim);
+}
+
+.dgn__explain {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(232, 221, 202, 0.72);
+}
+
+/* --- Motion (opt-in only) — flickering torchlight --------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .dgn__torch {
+    animation: dgn-flicker 3.2s ease-in-out infinite;
+  }
+
+  .dgn__torch--right {
+    animation-delay: -1.6s;
+  }
+
+  .dgn__slab-glow {
+    animation: dgn-rune-pulse 4.5s ease-in-out infinite;
+  }
+
+  .dgn__login {
+    animation: dgn-torch-breathe 5s ease-in-out infinite;
+  }
+
+  @keyframes dgn-flicker {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    18% {
+      opacity: 0.82;
+      transform: scale(0.98);
+    }
+    37% {
+      opacity: 1;
+    }
+    52% {
+      opacity: 0.7;
+      transform: scale(1.02);
+    }
+    71% {
+      opacity: 0.92;
+    }
+    86% {
+      opacity: 0.78;
+      transform: scale(0.99);
+    }
+  }
+
+  @keyframes dgn-rune-pulse {
+    0%, 100% {
+      opacity: 0.12;
+    }
+    50% {
+      opacity: 0.22;
+    }
+  }
+
+  @keyframes dgn-torch-breathe {
+    0%, 100% {
+      text-shadow:
+        0 1px 0 #000,
+        0 2px 1px rgba(0, 0, 0, 0.8),
+        0 0 18px rgba(255, 154, 60, 0.45);
+    }
+    50% {
+      text-shadow:
+        0 1px 0 #000,
+        0 2px 1px rgba(0, 0, 0, 0.8),
+        0 0 26px rgba(255, 154, 60, 0.6);
+    }
+  }
+}

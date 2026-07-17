@@ -1,0 +1,450 @@
+/* Heraldry theme — a royal Dungeons & Dragons proclamation.
+ *
+ * All colour, gradient, clip-path, transform, glow and animation lives here as classes
+ * so the component carries NO inline style attribute (react/forbid-dom-props) and the
+ * production CSP stays `style-src 'self'` (SEC-018).
+ *
+ * The gilded rating shine is keyed to each stat's tier: the component puts
+ * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
+ * --rank-glow (from rankTheme.css) ON that element. Every gold-banner edge, crest and
+ * box-shadow below reads those variables, so higher tiers glow more richly. No per-tier
+ * colour is ever hardcoded here — only the fixed heraldic field (crimson / royal blue /
+ * gold) is. */
+
+.hrl {
+  --hrl-crimson: #8c1c2b;
+  --hrl-crimson-deep: #5e1119;
+  --hrl-royal: #1e3a8a;
+  --hrl-royal-deep: #142657;
+  --hrl-gold: #d4af37;
+  --hrl-gold-bright: #f4d874;
+  --hrl-gold-deep: #a67c1a;
+  --hrl-bg: #17110c;
+  --hrl-parchment: #f3e9d2;
+  --hrl-ink: #f1e6cf;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(130% 90% at 50% -10%, rgba(212, 175, 55, 0.16), transparent 62%),
+    radial-gradient(90% 70% at 50% 120%, rgba(30, 58, 138, 0.24), transparent 60%),
+    var(--hrl-bg);
+  color: var(--hrl-ink);
+  font-family: "Trajan Pro", "Cinzel", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+}
+
+/* --- Heraldic quartered ground (crimson / royal blue diagonal quarters) ------ */
+.hrl__quarters {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    conic-gradient(
+      from 90deg at 50% 50%,
+      rgba(140, 28, 43, 0.42) 0deg 90deg,
+      rgba(30, 58, 138, 0.42) 90deg 180deg,
+      rgba(140, 28, 43, 0.42) 180deg 270deg,
+      rgba(30, 58, 138, 0.42) 270deg 360deg
+    );
+  mask-image: radial-gradient(120% 120% at 50% 40%, #000 30%, transparent 92%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* --- Faint fleur-de-lis motif tiled across the field ------------------------ */
+.hrl__fleur {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* A stylised fleur-de-lis drawn as radial + linear lobes, tiled. */
+  background-image:
+    radial-gradient(circle at 50% 30%, rgba(212, 175, 55, 0.14) 0 3px, transparent 4px),
+    radial-gradient(circle at 38% 46%, rgba(212, 175, 55, 0.1) 0 5px, transparent 6px),
+    radial-gradient(circle at 62% 46%, rgba(212, 175, 55, 0.1) 0 5px, transparent 6px),
+    linear-gradient(rgba(212, 175, 55, 0.12) 0 2px, transparent 2px);
+  background-size: 96px 96px;
+  background-position: center;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* --- Header / royal proclamation ------------------------------------------- */
+.hrl__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem) clamp(1.4rem, 3.5vw, 2.4rem);
+  border: 2px solid var(--hrl-gold);
+  border-radius: 6px;
+  background:
+    linear-gradient(180deg, rgba(20, 15, 10, 0.72), rgba(20, 15, 10, 0.9)),
+    linear-gradient(120deg, var(--hrl-crimson-deep), var(--hrl-royal-deep));
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.35) inset,
+    0 12px 40px -12px rgba(0, 0, 0, 0.8),
+    0 0 28px -10px var(--hrl-gold);
+}
+
+/* Draped banners flanking the portrait — crimson and royal cloth hung from the top,
+ * cut to a swallow-tail hem with a clip-path. */
+.hrl__drape {
+  position: absolute;
+  top: -2px;
+  z-index: 1;
+  width: clamp(2rem, 5vw, 3.4rem);
+  height: clamp(6rem, 16vw, 9rem);
+  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
+  border-bottom: 2px solid var(--hrl-gold);
+  pointer-events: none;
+}
+
+.hrl__drape--left {
+  left: clamp(0.5rem, 3vw, 2rem);
+  background: linear-gradient(180deg, var(--hrl-crimson), var(--hrl-crimson-deep));
+  box-shadow: inset -6px 0 10px -6px rgba(0, 0, 0, 0.6);
+}
+
+.hrl__drape--right {
+  right: clamp(0.5rem, 3vw, 2rem);
+  background: linear-gradient(180deg, var(--hrl-royal), var(--hrl-royal-deep));
+  box-shadow: inset 6px 0 10px -6px rgba(0, 0, 0, 0.6);
+}
+
+/* --- Portrait ring as a gold signet / laurel ------------------------------- */
+.hrl__portrait {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 8px;
+}
+
+.hrl__portrait :where(img, [role="img"]) {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4px var(--hrl-bg),
+    0 0 0 6px var(--hrl-gold),
+    0 0 18px -2px var(--hrl-gold-deep);
+}
+
+.hrl__portrait-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--hrl-gold-deep),
+    var(--hrl-gold-bright),
+    var(--hrl-gold),
+    var(--hrl-gold-bright),
+    var(--hrl-gold-deep)
+  );
+  box-shadow: 0 0 20px -4px var(--hrl-gold);
+  filter: blur(0.5px);
+}
+
+.hrl__marquee {
+  position: relative;
+  z-index: 2;
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+.hrl__login {
+  margin: 0;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, var(--hrl-gold-bright) 8%, var(--hrl-gold) 48%, var(--hrl-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+
+.hrl__at {
+  color: var(--hrl-crimson);
+  -webkit-text-fill-color: currentColor;
+}
+
+.hrl__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.7rem;
+  margin: 0.7rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.hrl__class {
+  color: var(--hrl-parchment);
+  text-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
+}
+
+.hrl__sep {
+  color: var(--hrl-gold);
+}
+
+.hrl__level {
+  color: var(--hrl-gold);
+}
+
+.hrl__level-num {
+  font-size: 1.35em;
+  font-weight: 900;
+  color: var(--hrl-gold-bright);
+}
+
+/* --- Overall rank crest badge (reads its own tier variables) --------------- */
+.hrl__rank {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.85rem 1.5rem 0.7rem;
+  /* Shield / escutcheon silhouette. */
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  border: 2px solid var(--rank-accent, var(--hrl-gold));
+  background:
+    linear-gradient(180deg, rgba(20, 15, 10, 0.65), rgba(20, 15, 10, 0.92)),
+    linear-gradient(160deg, var(--hrl-crimson-deep), var(--hrl-royal-deep));
+  box-shadow:
+    0 0 14px -2px var(--rank-glow, var(--hrl-gold)),
+    inset 0 0 16px -6px rgba(0, 0, 0, 0.7);
+}
+
+.hrl__rank-crest {
+  font-size: 0.9rem;
+  line-height: 1;
+  color: var(--rank-glow, var(--hrl-gold));
+  filter: drop-shadow(0 0 6px var(--rank-glow, var(--hrl-gold)));
+}
+
+.hrl__rank-label {
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.7);
+}
+
+.hrl__rank-value {
+  font-size: clamp(1.9rem, 6vw, 2.8rem);
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(180deg, var(--hrl-gold-bright) 10%, var(--hrl-gold) 55%, var(--rank-glow, var(--hrl-gold-deep)) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px var(--rank-glow, var(--hrl-gold)));
+}
+
+.hrl__rank-name {
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--hrl-gold));
+}
+
+/* --- Slanted heraldic pennant stat panels ---------------------------------- */
+.hrl__stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  margin: clamp(1.75rem, 5vw, 3rem) 0 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.hrl__panel {
+  position: relative;
+}
+
+/* The skew that makes each panel a leaning parallelogram pennant, edged in gold.
+ * The inner content is counter-skewed so text stays upright while the banner slants. */
+.hrl__panel-skew {
+  position: relative;
+  padding: clamp(0.95rem, 2vw, 1.45rem) clamp(1.15rem, 2.4vw, 1.65rem);
+  transform: skewX(-11deg);
+  border: 2px solid var(--rank-accent, var(--hrl-gold));
+  border-radius: 3px;
+  background:
+    linear-gradient(150deg, rgba(212, 175, 55, 0.08), rgba(20, 15, 10, 0.86)),
+    linear-gradient(135deg, rgba(140, 28, 43, 0.32), rgba(30, 58, 138, 0.32)),
+    rgba(20, 15, 10, 0.72);
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.3) inset,
+    0 0 12px -2px var(--rank-glow),
+    0 10px 26px -12px rgba(0, 0, 0, 0.8),
+    inset 0 0 18px -6px var(--rank-accent);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* Gilded top edge — a thin gold rule of tier-shine along the slant. */
+.hrl__panel-skew::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto 3px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--rank-glow), transparent);
+  box-shadow: 0 0 8px var(--rank-glow);
+  opacity: 0.95;
+}
+
+/* Small heraldic crest pinned to the pennant's upper corner, glowing by tier. */
+.hrl__crest {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.5rem;
+  z-index: 1;
+  transform: skewX(11deg);
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--rank-glow, var(--hrl-gold));
+  filter: drop-shadow(0 0 5px var(--rank-glow, var(--hrl-gold)));
+}
+
+.hrl__panel:hover .hrl__panel-skew,
+.hrl__panel:focus-within .hrl__panel-skew {
+  transform: skewX(-11deg) translateY(-4px);
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.45) inset,
+    0 0 18px -1px var(--rank-glow),
+    0 14px 30px -12px rgba(0, 0, 0, 0.85),
+    inset 0 0 22px -6px var(--rank-accent);
+}
+
+.hrl__panel-inner {
+  transform: skewX(11deg);
+}
+
+.hrl__panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.hrl__code {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--hrl-gold-bright);
+  text-shadow: 0 0 8px var(--rank-glow), 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hrl__tier {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+}
+
+/* Regal gilded numeral. */
+.hrl__value {
+  margin: 0.4rem 0 0.1rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: 0;
+  background: linear-gradient(180deg, var(--hrl-gold-bright) 10%, var(--hrl-gold) 48%, var(--rank-glow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 8px var(--rank-glow))
+    drop-shadow(0 0 16px var(--rank-accent));
+}
+
+.hrl__infinity {
+  font-style: normal;
+}
+
+.hrl__metric {
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.78);
+}
+
+.hrl__flag {
+  display: inline-block;
+  margin-top: 0.55rem;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--rank-accent, var(--hrl-gold));
+  border-radius: 2px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  background: rgba(20, 15, 10, 0.5);
+  box-shadow: 0 0 8px -2px var(--rank-glow);
+}
+
+.hrl__explain {
+  margin: 0.6rem 0 0;
+  font-family: "Palatino Linotype", Palatino, Georgia, serif;
+  font-size: 0.76rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(243, 233, 210, 0.72);
+}
+
+/* --- Motion (opt-in only) -------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hrl__portrait-ring {
+    animation: hrl-signet-spin 14s linear infinite;
+  }
+
+  .hrl__crest {
+    animation: hrl-crest-shine 4.5s ease-in-out infinite;
+  }
+
+  .hrl__rank-crest {
+    animation: hrl-crest-shine 4.5s ease-in-out infinite;
+  }
+
+  @keyframes hrl-signet-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hrl-crest-shine {
+    0%, 100% {
+      opacity: 0.85;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+}

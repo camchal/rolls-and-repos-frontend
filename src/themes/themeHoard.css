@@ -1,0 +1,475 @@
+/* Hoard theme — a dragon's treasure hoard.
+ *
+ * All colour, gradient, clip-path, transform, glow and animation lives here as
+ * classes so the component carries NO inline style attribute (react/forbid-dom-props)
+ * and the production CSP stays `style-src 'self'` (SEC-018).
+ *
+ * The rating glows are keyed to each stat's tier: the component puts
+ * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
+ * --rank-glow (from rankTheme.css) ON that element. Every gemstone, gilt rim and
+ * shine below reads those variables, so higher tiers glint brighter. No per-tier
+ * colour is ever hardcoded here. */
+
+.hoard {
+  --hoard-vault: #120d08;
+  --hoard-gold: #e6b422;
+  --hoard-gold-bright: #f4d67a;
+  --hoard-gold-deep: #7a5a12;
+  --hoard-ink: #f6ecd2;
+  --hoard-ink-dim: #c9b98d;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(230, 180, 34, 0.22), transparent 60%),
+    radial-gradient(80% 60% at 50% 118%, rgba(230, 180, 34, 0.16), transparent 62%),
+    linear-gradient(180deg, #150f09, var(--hoard-vault) 55%, #0c0805);
+  color: var(--hoard-ink);
+  font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+/* --- Faint dragon-scale texture -------------------------------------------- */
+.hoard__scales {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 0, rgba(230, 180, 34, 0.14) 38%, transparent 40%),
+    radial-gradient(circle at 0 50%, rgba(230, 180, 34, 0.14) 38%, transparent 40%),
+    radial-gradient(circle at 100% 50%, rgba(230, 180, 34, 0.14) 38%, transparent 40%);
+  background-size: 46px 46px;
+  background-position: 0 0, 23px 23px, 23px 23px;
+  opacity: 0.5;
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 88%, transparent);
+}
+
+/* --- Scattered coin-glint bloom -------------------------------------------- */
+.hoard__glimmer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle, rgba(244, 214, 122, 0.5) 0.5px, transparent 2px),
+    radial-gradient(circle, rgba(230, 180, 34, 0.35) 0.5px, transparent 2px);
+  background-size: 120px 120px, 200px 170px;
+  background-position: 20px 40px, 90px 120px;
+  opacity: 0.6;
+}
+
+/* --- Header / engraved gold placard ---------------------------------------- */
+.hoard__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding: clamp(0.9rem, 3vw, 1.75rem) clamp(1rem, 3vw, 2rem);
+  border: 2px solid var(--hoard-gold);
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgba(230, 180, 34, 0.16), rgba(18, 13, 8, 0.4)),
+    rgba(12, 8, 5, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 214, 122, 0.55),
+    inset 0 0 24px rgba(0, 0, 0, 0.6),
+    0 6px 22px -8px rgba(0, 0, 0, 0.8);
+}
+
+.hoard__header::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(230, 180, 34, 0.4);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+/* --- Portrait: coin / medallion of gold ------------------------------------ */
+.hoard__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 9px;
+}
+
+.hoard__portrait :where(img, [role="img"]) {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 3px var(--hoard-vault),
+    0 0 0 6px var(--hoard-gold),
+    0 0 18px rgba(230, 180, 34, 0.6),
+    inset 0 0 18px rgba(0, 0, 0, 0.4);
+}
+
+.hoard__portrait-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    var(--hoard-gold-deep),
+    var(--hoard-gold-bright) 12%,
+    var(--hoard-gold) 25%,
+    var(--hoard-gold-deep) 42%,
+    var(--hoard-gold-bright) 60%,
+    var(--hoard-gold) 74%,
+    var(--hoard-gold-deep) 90%,
+    var(--hoard-gold-bright)
+  );
+  box-shadow: 0 0 20px rgba(230, 180, 34, 0.5);
+}
+
+/* Milled-coin rivets around the medallion rim. */
+.hoard__portrait-rivets {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(18, 13, 8, 0.7) 0deg 4deg,
+    transparent 4deg 8deg
+  );
+  mask-image: radial-gradient(circle, transparent 47%, #000 47%, #000 50%, transparent 50%);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.hoard__marquee {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+/* --- Engraved gold login --------------------------------------------------- */
+.hoard__login {
+  margin: 0;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1.02;
+  background: linear-gradient(180deg, var(--hoard-gold-bright) 6%, var(--hoard-gold) 48%, var(--hoard-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(230, 180, 34, 0.4));
+}
+
+.hoard__at {
+  color: var(--hoard-gold);
+  -webkit-text-fill-color: currentColor;
+  opacity: 0.85;
+}
+
+.hoard__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.65rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hoard__class {
+  color: var(--hoard-gold-bright);
+  text-shadow: 0 0 10px rgba(230, 180, 34, 0.4);
+}
+
+.hoard__sep {
+  color: rgba(230, 180, 34, 0.55);
+}
+
+.hoard__level {
+  color: var(--hoard-ink-dim);
+}
+
+.hoard__level-num {
+  font-size: 1.3em;
+  font-weight: 800;
+  color: var(--hoard-gold-bright);
+}
+
+/* --- Overall-rank badge (a set gemstone; reads its own tier variables) ----- */
+.hoard__rank {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.8rem 1.5rem 0.9rem;
+  border: 2px solid var(--hoard-gold);
+  border-radius: 6px;
+  background:
+    linear-gradient(160deg, rgba(230, 180, 34, 0.12), rgba(12, 8, 5, 0.85));
+  box-shadow:
+    inset 0 1px 0 rgba(244, 214, 122, 0.5),
+    inset 0 0 16px rgba(0, 0, 0, 0.6),
+    0 0 16px -2px var(--rank-glow, rgba(230, 180, 34, 0.5));
+}
+
+/* The cut gem crowning the rank badge. */
+.hoard__rank-gem {
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-bottom: 0.15rem;
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+  background:
+    radial-gradient(circle at 38% 30%, #fff 0 8%, transparent 30%),
+    linear-gradient(160deg, var(--rank-glow, var(--hoard-gold-bright)), var(--rank-accent, var(--hoard-gold-deep)));
+  box-shadow: 0 0 10px var(--rank-glow, rgba(230, 180, 34, 0.6));
+}
+
+.hoard__rank-label {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--hoard-ink-dim);
+}
+
+.hoard__rank-value {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(180deg, var(--hoard-gold-bright) 8%, var(--hoard-gold) 52%, var(--hoard-gold-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 0 10px var(--rank-glow, rgba(230, 180, 34, 0.5)));
+}
+
+.hoard__rank-name {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--hoard-gold-bright));
+}
+
+/* --- Slanted gilded plaques (stat panels) ---------------------------------- */
+.hoard__stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  margin: clamp(1.75rem, 5vw, 3rem) 0 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.hoard__panel {
+  position: relative;
+}
+
+/* The skew that makes each plaque a leaning parallelogram. The inner content is
+ * counter-skewed so text stays upright while the gilt frame stays slanted. */
+.hoard__panel-skew {
+  position: relative;
+  padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1.1rem, 2.4vw, 1.6rem);
+  transform: skewX(-11deg);
+  border: 2px solid var(--hoard-gold);
+  border-radius: 4px;
+  background:
+    linear-gradient(150deg, rgba(230, 180, 34, 0.14), rgba(12, 8, 5, 0.9)),
+    rgba(12, 8, 5, 0.82);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 214, 122, 0.45),
+    inset 0 0 20px rgba(0, 0, 0, 0.55),
+    0 0 14px -2px var(--rank-glow),
+    0 6px 18px -8px rgba(0, 0, 0, 0.85);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* Beveled top highlight — a thin bright-gold rule along the slant. */
+.hoard__panel-skew::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto 3px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--hoard-gold-bright), transparent);
+  opacity: 0.85;
+}
+
+/* Inner gilt hairline framing the plaque, tinted by the tier gem. */
+.hoard__panel-skew::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--rank-accent, rgba(230, 180, 34, 0.4));
+  border-radius: 3px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.hoard__panel:hover .hoard__panel-skew,
+.hoard__panel:focus-within .hoard__panel-skew {
+  transform: skewX(-11deg) translateY(-4px);
+  box-shadow:
+    inset 0 1px 0 rgba(244, 214, 122, 0.55),
+    inset 0 0 20px rgba(0, 0, 0, 0.5),
+    0 0 22px -1px var(--rank-glow),
+    0 10px 24px -8px rgba(0, 0, 0, 0.9);
+}
+
+/* The cut gemstone set into each plaque; its glint is the tier glow. */
+.hoard__gem {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.75rem;
+  z-index: 1;
+  width: 1.15rem;
+  height: 1.15rem;
+  transform: skewX(11deg) rotate(45deg);
+  clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+  background:
+    radial-gradient(circle at 36% 28%, #fff 0 8%, transparent 32%),
+    linear-gradient(155deg, var(--rank-glow, var(--hoard-gold-bright)), var(--rank-accent, var(--hoard-gold-deep)));
+  box-shadow:
+    0 0 12px var(--rank-glow, rgba(230, 180, 34, 0.6)),
+    inset 0 0 4px rgba(255, 255, 255, 0.5);
+}
+
+.hoard__panel-inner {
+  position: relative;
+  z-index: 1;
+  transform: skewX(11deg);
+}
+
+.hoard__panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-right: 1.4rem;
+}
+
+.hoard__code {
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--hoard-gold-bright);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+}
+
+.hoard__tier {
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--hoard-gold-bright));
+}
+
+/* Huge gold value numeral with a metallic sheen. */
+.hoard__value {
+  margin: 0.35rem 0 0.1rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  background: linear-gradient(
+    180deg,
+    #fff8e1 6%,
+    var(--hoard-gold-bright) 34%,
+    var(--hoard-gold) 60%,
+    var(--hoard-gold-deep) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 8px var(--rank-glow, rgba(230, 180, 34, 0.45)));
+}
+
+.hoard__infinity {
+  font-style: normal;
+}
+
+.hoard__metric {
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hoard-ink-dim);
+}
+
+.hoard__flag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.14rem 0.55rem;
+  border: 1px solid var(--hoard-gold);
+  border-radius: 2px;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--hoard-gold-bright));
+  background: rgba(230, 180, 34, 0.08);
+  box-shadow: inset 0 0 6px rgba(230, 180, 34, 0.25), 0 0 8px -2px var(--rank-glow);
+}
+
+.hoard__explain {
+  margin: 0.55rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: rgba(246, 236, 210, 0.72);
+}
+
+/* --- Motion (opt-in only) -------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hoard__portrait-ring {
+    animation: hoard-spin 14s linear infinite;
+  }
+
+  .hoard__glimmer {
+    animation: hoard-twinkle 5.5s ease-in-out infinite;
+  }
+
+  .hoard__gem,
+  .hoard__rank-gem {
+    animation: hoard-glint 4.5s ease-in-out infinite;
+  }
+
+  @keyframes hoard-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hoard-twinkle {
+    0%, 100% {
+      opacity: 0.45;
+    }
+    50% {
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes hoard-glint {
+    0%, 100% {
+      filter: brightness(1);
+    }
+    50% {
+      filter: brightness(1.35);
+    }
+  }
+}

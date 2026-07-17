@@ -4,8 +4,8 @@
 // the rank-theme lookup (presentation). The avatar is extracted & hardened in FE-11.
 
 import type { CharacterSheet as CharacterSheetModel } from '../../api/model'
-import { safeAvatarUrl } from '../../security/safeUrl'
 import { AbilityScoreCard } from './AbilityScoreCard'
+import { Avatar } from './Avatar'
 import { ClassBadge } from './ClassBadge'
 import { rankTier } from './rankTheme'
 
@@ -15,7 +15,6 @@ interface CharacterSheetProps {
 
 export function CharacterSheet({ sheet }: CharacterSheetProps) {
   const overall = rankTier(sheet.overallRank)
-  const avatar = safeAvatarUrl(sheet.avatarUrl)
   const uncalibrated = sheet.calibrationVersion.includes('uncalibrated')
 
   return (
@@ -24,26 +23,7 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
       className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
     >
       <header className="flex items-center gap-4">
-        {avatar ? (
-          <img
-            src={avatar}
-            alt={`${sheet.login}'s GitHub avatar`}
-            width={96}
-            height={96}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            decoding="async"
-            className="h-24 w-24 rounded-full"
-          />
-        ) : (
-          <div
-            role="img"
-            aria-label={`${sheet.login} avatar placeholder`}
-            className="flex h-24 w-24 items-center justify-center rounded-full bg-slate-200 text-2xl font-bold text-slate-500"
-          >
-            {sheet.login.slice(0, 1).toUpperCase()}
-          </div>
-        )}
+        <Avatar avatarUrl={sheet.avatarUrl} login={sheet.login} />
         <div className="flex flex-col items-start gap-1">
           <h2 className="text-2xl font-bold text-slate-900">{sheet.login}</h2>
           <div className="flex items-center gap-2">

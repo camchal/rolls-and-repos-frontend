@@ -1,0 +1,425 @@
+/* Memphis theme — 90s pop-geometric ("Saved by the Bell") character sheet.
+ *
+ * SEC-018 / ADR-0011: no inline style attribute anywhere. Every colour, gradient,
+ * clip-path, transform, glow and animation lives here as a class. Tier colour comes
+ * ONLY from the rank-theme variables (--rank-accent / --rank-glow) set on each stat by
+ * rankTier().className — this file never hardcodes a per-tier colour for a badge.
+ *
+ * Palette (structural, NOT tier): #ff5e5b #00cecb #ffed66 #3a86ff #ff9f1c on cream. */
+
+.mem {
+  --mem-red: #ff5e5b;
+  --mem-teal: #00cecb;
+  --mem-yellow: #ffed66;
+  --mem-blue: #3a86ff;
+  --mem-orange: #ff9f1c;
+  --mem-ink: #1b1b23;
+  --mem-cream: #fdf6ec;
+
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background-color: var(--mem-cream);
+  color: var(--mem-ink);
+  font-family:
+    ui-rounded, 'Trebuchet MS', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  border: 5px solid var(--mem-ink);
+  border-radius: 24px;
+  isolation: isolate;
+}
+
+/* --- Confetti field ------------------------------------------------------- */
+/* Scattered dots + zigzag stripes, drawn entirely with layered gradients. */
+.mem__confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle at 12% 18%, var(--mem-red) 0 8px, transparent 9px),
+    radial-gradient(circle at 82% 12%, var(--mem-blue) 0 6px, transparent 7px),
+    radial-gradient(circle at 66% 34%, var(--mem-orange) 0 5px, transparent 6px),
+    radial-gradient(circle at 28% 72%, var(--mem-teal) 0 7px, transparent 8px),
+    radial-gradient(circle at 92% 66%, var(--mem-red) 0 5px, transparent 6px),
+    radial-gradient(circle at 46% 90%, var(--mem-blue) 0 6px, transparent 7px),
+    radial-gradient(circle at 6% 52%, var(--mem-yellow) 0 9px, transparent 10px),
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 22px,
+      color-mix(in srgb, var(--mem-teal) 26%, transparent) 22px 24px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 30px,
+      color-mix(in srgb, var(--mem-orange) 18%, transparent) 30px 32px
+    );
+  background-size:
+    100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
+    240px 240px, 300px 300px;
+}
+
+/* Squiggle + triangle confetti riding above the field via pseudo-elements. */
+.mem__confetti::before,
+.mem__confetti::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.mem__confetti::before {
+  top: 8%;
+  right: 14%;
+  width: 84px;
+  height: 34px;
+  background-image:
+    radial-gradient(circle at 10px 22px, transparent 10px, var(--mem-red) 10px 13px, transparent 14px),
+    radial-gradient(circle at 32px 12px, transparent 10px, var(--mem-red) 10px 13px, transparent 14px),
+    radial-gradient(circle at 54px 22px, transparent 10px, var(--mem-red) 10px 13px, transparent 14px),
+    radial-gradient(circle at 76px 12px, transparent 10px, var(--mem-red) 10px 13px, transparent 14px);
+  transform: rotate(-8deg);
+}
+.mem__confetti::after {
+  bottom: 10%;
+  left: 9%;
+  width: 0;
+  height: 0;
+  border-left: 22px solid transparent;
+  border-right: 22px solid transparent;
+  border-bottom: 38px solid var(--mem-blue);
+  transform: rotate(18deg);
+  filter: drop-shadow(4px 4px 0 var(--mem-ink));
+}
+
+/* --- Header --------------------------------------------------------------- */
+.mem__header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.mem__portrait {
+  position: relative;
+  flex: 0 0 auto;
+  transform: rotate(-4deg);
+}
+.mem__portrait-frame {
+  position: relative;
+  z-index: 2;
+  padding: 6px;
+  background-color: #ffffff;
+  border: 5px solid var(--mem-ink);
+  border-radius: 50%;
+  box-shadow: 8px 8px 0 var(--mem-ink);
+}
+.mem__portrait-frame :where(img, [role='img']) {
+  border-radius: 50%;
+}
+.mem__portrait-blob {
+  position: absolute;
+  z-index: 1;
+  border: 4px solid var(--mem-ink);
+}
+.mem__portrait-blob--a {
+  width: 34px;
+  height: 34px;
+  top: -14px;
+  right: -10px;
+  border-radius: 50%;
+  background-color: var(--mem-yellow);
+}
+.mem__portrait-blob--b {
+  width: 0;
+  height: 0;
+  bottom: -8px;
+  left: -18px;
+  border: none;
+  border-left: 18px solid transparent;
+  border-right: 18px solid transparent;
+  border-bottom: 30px solid var(--mem-teal);
+  filter: drop-shadow(3px 3px 0 var(--mem-ink));
+  transform: rotate(-20deg);
+}
+
+.mem__identity {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+.mem__login {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  margin: 0;
+  font-size: clamp(1.9rem, 6vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  word-break: break-word;
+  text-shadow: 4px 4px 0 var(--mem-yellow);
+}
+.mem__at {
+  color: var(--mem-red);
+  text-shadow: 3px 3px 0 var(--mem-ink);
+}
+.mem__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0 0;
+}
+.mem__class {
+  padding: 0.3em 0.9em;
+  font-weight: 800;
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  color: var(--mem-ink);
+  background-color: var(--mem-teal);
+  border: 4px solid var(--mem-ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--mem-ink);
+  transform: rotate(-2deg);
+}
+.mem__level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.25em 0.75em;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: var(--mem-blue);
+  border: 4px solid var(--mem-ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--mem-ink);
+  transform: rotate(2deg);
+}
+.mem__level-word {
+  font-size: 0.72em;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mem__level-num {
+  font-size: 1.35em;
+  line-height: 1;
+}
+
+/* Overall rank badge — big circle, tier halo. */
+.mem__rank {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(96px, 22vw, 128px);
+  height: clamp(96px, 22vw, 128px);
+  text-align: center;
+  color: var(--mem-ink);
+  background-color: var(--mem-yellow);
+  border: 5px solid var(--mem-ink);
+  border-radius: 50%;
+  box-shadow: 7px 7px 0 var(--mem-ink);
+  transform: rotate(5deg);
+}
+.mem__rank-halo {
+  position: absolute;
+  inset: -12px;
+  z-index: -1;
+  border-radius: 50%;
+  border: 5px dashed var(--rank-accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--rank-glow) 55%, transparent);
+}
+.mem__rank-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mem__rank-value {
+  font-size: clamp(2rem, 7vw, 2.75rem);
+  font-weight: 900;
+  line-height: 0.95;
+}
+.mem__rank-name {
+  padding: 0.1em 0.55em;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  background-color: var(--rank-accent);
+  border: 2px solid var(--mem-ink);
+  border-radius: 999px;
+}
+
+/* --- Stats: bold circular badges ----------------------------------------- */
+.mem__stats {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: clamp(1.25rem, 3.5vw, 2rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mem__stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 1rem 1.4rem;
+  text-align: center;
+  background-color: #ffffff;
+  border: 5px solid var(--mem-ink);
+  border-radius: 22px;
+  box-shadow: 8px 8px 0 var(--mem-ink);
+}
+/* Playful asymmetry: nudge alternating cards. */
+.mem__stat:nth-child(3n + 1) {
+  transform: rotate(-1.5deg);
+}
+.mem__stat:nth-child(3n + 2) {
+  transform: rotate(1.5deg);
+}
+.mem__stat:nth-child(3n) {
+  transform: rotate(-0.75deg);
+}
+
+/* Tier halo behind the circular badge — the ONLY tier colour, from variables. */
+.mem__stat-halo {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  z-index: 0;
+  width: 128px;
+  height: 128px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--rank-glow) 60%, transparent) 0 46%,
+    color-mix(in srgb, var(--rank-accent) 30%, transparent) 55%,
+    transparent 68%
+  );
+}
+
+.mem__badge {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 116px;
+  height: 116px;
+  border-radius: 50%;
+  background-color: var(--mem-cream);
+  /* Thick black outline + tier ring outside it. Higher tiers glow brighter. */
+  border: 5px solid var(--mem-ink);
+  box-shadow:
+    0 0 0 6px var(--rank-accent),
+    0 0 0 11px var(--mem-ink),
+    0 0 22px 4px color-mix(in srgb, var(--rank-glow) 75%, transparent),
+    5px 6px 0 var(--mem-ink);
+}
+.mem__code {
+  font-size: 0.85rem;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--mem-ink);
+}
+.mem__value {
+  font-size: 2.6rem;
+  font-weight: 900;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: var(--mem-ink);
+}
+.mem__infinity {
+  font-size: 2.4rem;
+  color: var(--mem-red);
+}
+.mem__tier {
+  padding: 0.05em 0.6em;
+  font-size: 0.6rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  background-color: var(--rank-accent);
+  border: 2px solid var(--mem-ink);
+  border-radius: 999px;
+}
+
+.mem__stat-body {
+  position: relative;
+  z-index: 1;
+  margin-top: 1rem;
+  width: 100%;
+}
+.mem__metric {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: var(--mem-ink);
+}
+.mem__flag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.15em 0.7em;
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mem-ink);
+  background-color: var(--mem-orange);
+  border: 3px solid var(--mem-ink);
+  border-radius: 999px;
+  transform: rotate(-3deg);
+}
+.mem__explain {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--mem-ink) 78%, transparent);
+}
+
+/* --- Motion: opt-in only -------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .mem__stat {
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+  .mem__stat:hover {
+    transform: translate(-2px, -2px) rotate(0deg);
+    box-shadow: 11px 11px 0 var(--mem-ink);
+  }
+  .mem__rank {
+    animation: mem-wobble 6s ease-in-out infinite;
+  }
+  .mem__portrait-blob--a {
+    animation: mem-bob 4s ease-in-out infinite;
+  }
+
+  @keyframes mem-wobble {
+    0%,
+    100% {
+      transform: rotate(5deg);
+    }
+    50% {
+      transform: rotate(-3deg);
+    }
+  }
+  @keyframes mem-bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+}

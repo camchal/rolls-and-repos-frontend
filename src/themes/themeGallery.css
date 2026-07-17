@@ -1,0 +1,93 @@
+/* Design-gallery carousel chrome. The themes themselves own their look; this is only
+ * the edge navigation, the stage, and the bottom HUD. Class-only, no inline style. */
+
+.theme-gallery {
+  position: relative;
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-gallery__stage {
+  width: 100%;
+  max-width: 760px;
+  padding-bottom: 4rem;
+}
+
+/* Clickable left/right screen edges. */
+.theme-gallery__edge {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 12vw;
+  min-width: 3rem;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  font-size: 2.5rem;
+  color: rgba(255, 255, 255, 0.22);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.theme-gallery__edge:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.75);
+}
+.theme-gallery__edge--left {
+  left: 0;
+  justify-content: flex-start;
+  padding-left: 1rem;
+}
+.theme-gallery__edge--right {
+  right: 0;
+  justify-content: flex-end;
+  padding-right: 1rem;
+}
+
+.theme-gallery__hud {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background: rgba(10, 12, 30, 0.72);
+  backdrop-filter: blur(4px);
+}
+.theme-gallery__label {
+  font-size: 0.85rem;
+  color: #eef1ff;
+  letter-spacing: 0.02em;
+}
+.theme-gallery__dots {
+  display: flex;
+  gap: 0.4rem;
+}
+.theme-gallery__dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+}
+.theme-gallery__dot--active {
+  background: #ffffff;
+}
+.theme-gallery__exit {
+  border: none;
+  background: transparent;
+  font-size: 0.7rem;
+  color: #aab3e6;
+  text-decoration: underline;
+  cursor: pointer;
+}

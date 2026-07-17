@@ -1,0 +1,408 @@
+/* Neon Arcade theme — 90s synthwave / OutRun arcade cabinet.
+ *
+ * All colour, gradient, clip-path, transform, glow and animation lives here as
+ * classes so the component carries NO inline style attribute (react/forbid-dom-props)
+ * and the production CSP stays `style-src 'self'` (SEC-018).
+ *
+ * The rating glows are keyed to each stat's tier: the component puts
+ * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
+ * --rank-glow (from rankTheme.css) ON that element. Every outline, fill and box-shadow
+ * below reads those variables, so higher tiers visibly shine brighter. No per-tier
+ * colour is ever hardcoded here. */
+
+.neon {
+  --neon-bg: #0a0a14;
+  --neon-magenta: #ff2e97;
+  --neon-cyan: #00f0ff;
+  --neon-violet: #a855f7;
+  --neon-ink: #f5f0ff;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 100%;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(168, 85, 247, 0.28), transparent 60%),
+    radial-gradient(90% 70% at 50% 120%, rgba(255, 46, 151, 0.22), transparent 60%),
+    var(--neon-bg);
+  color: var(--neon-ink);
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+
+/* --- Perspective floor grid ------------------------------------------------ */
+.neon__grid {
+  position: absolute;
+  inset: 40% -50% -30% -50%;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0, 240, 255, 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 46, 151, 0.28) 1px, transparent 1px);
+  background-size: 44px 44px;
+  transform: perspective(340px) rotateX(62deg);
+  transform-origin: 50% 0;
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 85%, transparent);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* --- OutRun sun bloom behind the header ------------------------------------ */
+.neon__sun {
+  position: absolute;
+  top: clamp(-4rem, -6vw, -3rem);
+  left: 50%;
+  z-index: 0;
+  width: min(60vw, 26rem);
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 46, 151, 0.55), rgba(168, 85, 247, 0.18) 55%, transparent 70%);
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+/* --- Header / marquee ------------------------------------------------------ */
+.neon__header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2rem);
+  padding-bottom: clamp(1rem, 3vw, 2rem);
+  border-bottom: 2px solid rgba(0, 240, 255, 0.35);
+  box-shadow: 0 2px 24px -6px var(--neon-cyan);
+}
+
+.neon__portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  padding: 6px;
+}
+
+.neon__portrait :where(img, [role="img"]) {
+  position: relative;
+  z-index: 1;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--neon-bg), 0 0 22px var(--neon-magenta), 0 0 40px rgba(0, 240, 255, 0.6);
+}
+
+.neon__portrait-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--neon-magenta), var(--neon-cyan), var(--neon-violet), var(--neon-magenta));
+  filter: blur(2px);
+  opacity: 0.9;
+}
+
+.neon__marquee {
+  flex: 1 1 14rem;
+  min-width: 12rem;
+}
+
+.neon__login {
+  margin: 0;
+  font-size: clamp(1.8rem, 6vw, 3.4rem);
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow:
+    0 0 6px var(--neon-cyan),
+    0 0 16px var(--neon-cyan),
+    0 0 30px rgba(0, 240, 255, 0.7);
+}
+
+.neon__at {
+  color: var(--neon-magenta);
+  text-shadow: 0 0 6px var(--neon-magenta), 0 0 18px var(--neon-magenta);
+}
+
+.neon__subline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.6rem 0 0;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.neon__class {
+  color: var(--neon-violet);
+  text-shadow: 0 0 8px rgba(168, 85, 247, 0.9), 0 0 18px rgba(168, 85, 247, 0.6);
+}
+
+.neon__sep {
+  color: rgba(245, 240, 255, 0.4);
+}
+
+.neon__level {
+  color: var(--neon-cyan);
+  text-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+}
+
+.neon__level-num {
+  font-size: 1.35em;
+  font-weight: 900;
+  font-style: italic;
+}
+
+/* --- Overall rank badge (reads its own tier variables) --------------------- */
+.neon__rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid var(--rank-accent, var(--neon-cyan));
+  border-radius: 4px;
+  background: linear-gradient(160deg, rgba(10, 10, 20, 0.6), rgba(10, 10, 20, 0.9));
+  box-shadow:
+    0 0 12px var(--rank-glow, var(--neon-cyan)),
+    inset 0 0 14px rgba(0, 0, 0, 0.6);
+}
+
+.neon__rank-label {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 255, 0.6);
+}
+
+.neon__rank-value {
+  font-size: clamp(2rem, 6vw, 3rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 0 8px var(--rank-glow, var(--neon-cyan)),
+    0 0 20px var(--rank-glow, var(--neon-cyan)),
+    0 0 34px var(--rank-accent, var(--neon-magenta));
+}
+
+.neon__rank-name {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--neon-cyan));
+}
+
+/* --- Slanted parallelogram stat panels ------------------------------------- */
+.neon__stats {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: clamp(1rem, 2.4vw, 1.75rem);
+  margin: clamp(1.75rem, 5vw, 3rem) 0 0;
+  padding: 0 0.5rem;
+  list-style: none;
+}
+
+.neon__panel {
+  position: relative;
+}
+
+/* The skew that makes each panel a leaning parallelogram. The inner content is
+ * counter-skewed so text stays upright while the neon frame stays slanted. */
+.neon__panel-skew {
+  position: relative;
+  padding: clamp(0.9rem, 2vw, 1.4rem) clamp(1.1rem, 2.4vw, 1.6rem);
+  transform: skewX(-11deg);
+  border: 2px solid var(--rank-accent, var(--neon-cyan));
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.05), rgba(10, 10, 20, 0.85)),
+    rgba(10, 10, 20, 0.7);
+  box-shadow:
+    0 0 10px var(--rank-glow),
+    0 0 22px -4px var(--rank-glow),
+    inset 0 0 18px -6px var(--rank-accent);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+/* Bright top edge highlight — a thin neon rule along the slant. */
+.neon__panel-skew::before {
+  content: "";
+  position: absolute;
+  inset: 3px 3px auto 3px;
+  height: 2px;
+  background: var(--rank-glow);
+  box-shadow: 0 0 8px var(--rank-glow), 0 0 16px var(--rank-glow);
+  opacity: 0.9;
+}
+
+.neon__panel:hover .neon__panel-skew,
+.neon__panel:focus-within .neon__panel-skew {
+  transform: skewX(-11deg) translateY(-4px);
+  box-shadow:
+    0 0 16px var(--rank-glow),
+    0 0 38px -2px var(--rank-glow),
+    inset 0 0 22px -6px var(--rank-accent);
+}
+
+.neon__panel-inner {
+  transform: skewX(11deg);
+}
+
+.neon__panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.neon__code {
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 8px var(--rank-glow), 0 0 16px var(--rank-glow);
+}
+
+.neon__tier {
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+}
+
+/* Huge glowing chrome numeral. */
+.neon__value {
+  margin: 0.35rem 0 0.1rem;
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  font-weight: 900;
+  font-style: italic;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  background: linear-gradient(180deg, #ffffff 12%, #d8f6ff 46%, var(--rank-glow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 6px var(--rank-glow))
+    drop-shadow(0 0 16px var(--rank-accent));
+}
+
+.neon__infinity {
+  font-style: normal;
+}
+
+.neon__metric {
+  margin-top: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(245, 240, 255, 0.72);
+}
+
+.neon__flag {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.12rem 0.5rem;
+  border: 1px solid var(--rank-accent, var(--neon-violet));
+  border-radius: 2px;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  box-shadow: 0 0 8px -2px var(--rank-glow);
+}
+
+.neon__explain {
+  margin: 0.55rem 0 0;
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: rgba(245, 240, 255, 0.66);
+}
+
+/* --- CRT scanline overlay -------------------------------------------------- */
+.neon__scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.28) 3px,
+      rgba(0, 0, 0, 0.28) 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 46, 151, 0.03),
+      rgba(0, 240, 255, 0.03) 3px
+    );
+  mix-blend-mode: overlay;
+}
+
+/* --- Motion (opt-in only) -------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .neon__portrait-ring {
+    animation: neon-spin 8s linear infinite;
+  }
+
+  .neon__login {
+    animation: neon-flicker 5.5s ease-in-out infinite;
+  }
+
+  .neon__grid {
+    animation: neon-grid-scroll 6s linear infinite;
+  }
+
+  .neon__scanlines {
+    animation: neon-scan 8s linear infinite;
+  }
+
+  @keyframes neon-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes neon-grid-scroll {
+    to {
+      background-position: 0 44px, 0 0;
+    }
+  }
+
+  @keyframes neon-scan {
+    to {
+      background-position: 0 8px, 0 0;
+    }
+  }
+
+  @keyframes neon-flicker {
+    0%, 92%, 100% {
+      opacity: 1;
+    }
+    93% {
+      opacity: 0.72;
+    }
+    95% {
+      opacity: 1;
+    }
+    96% {
+      opacity: 0.85;
+    }
+  }
+}

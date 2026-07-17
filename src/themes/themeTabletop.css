@@ -1,0 +1,391 @@
+/* ThemeTabletop — cozy Eurogame / Catan tabletop board.
+ *
+ * A LIGHT parchment/felt board with a chunky wood-brown frame. The six abilities
+ * are hexagonal wooden tiles laid out like a game board; each tile reads its tier
+ * colour from --rank-accent / --rank-glow (set on the element by the .rank-tier-N
+ * class from rankTheme) and uses it ONLY as a soft coloured halo + border + inlaid
+ * pip, never as hardcoded per-tier colour. No inline style anywhere — CSP-safe. */
+
+.tt-board {
+  --wood: #6b4423;
+  --wood-dark: #4a2f18;
+  --wood-light: #8a5a30;
+  --parchment: #e9ddc4;
+  --parchment-deep: #ddcba6;
+  --ink: #33261a;
+  --ink-soft: #5c4a37;
+  --forest: #2d6a4f;
+  --brick: #a5432f;
+  --mustard: #caa43a;
+
+  position: relative;
+  overflow: hidden;
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  color: var(--ink);
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+
+  /* Layered gradients: a felt vignette + a woven paper texture over parchment. */
+  background-color: var(--parchment);
+  background-image:
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 250, 235, 0.55), transparent 60%),
+    radial-gradient(140% 120% at 50% 120%, rgba(74, 47, 24, 0.16), transparent 55%),
+    repeating-linear-gradient(45deg, rgba(120, 90, 50, 0.05) 0 3px, transparent 3px 6px),
+    repeating-linear-gradient(-45deg, rgba(120, 90, 50, 0.04) 0 3px, transparent 3px 6px);
+
+  /* The chunky beveled wood frame. */
+  border: 0.75rem solid var(--wood);
+  border-radius: 1.1rem;
+  box-shadow:
+    inset 0 0 0 0.28rem var(--wood-dark),
+    inset 0 0 2.5rem rgba(74, 47, 24, 0.35),
+    0 1.4rem 2.75rem rgba(51, 38, 26, 0.4);
+}
+
+/* A faint paper grain speckle laid on top of everything. */
+.tt-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(rgba(107, 68, 35, 0.09) 1px, transparent 1.4px),
+    radial-gradient(rgba(107, 68, 35, 0.06) 1px, transparent 1.4px);
+  background-size: 7px 7px, 11px 11px;
+  background-position: 0 0, 3px 5px;
+}
+
+/* ----------------------------------------------------------------- header ---- */
+
+.tt-header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 1.75rem);
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 0.3rem dashed rgba(107, 68, 35, 0.4);
+}
+
+/* Portrait as a round wooden player token. */
+.tt-token {
+  padding: 0.4rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 35% 25%, var(--wood-light), var(--wood) 55%, var(--wood-dark));
+  box-shadow:
+    0 0 0 0.28rem var(--wood-dark),
+    0 0.5rem 1rem rgba(51, 38, 26, 0.45),
+    inset 0 0.15rem 0.35rem rgba(255, 240, 210, 0.35);
+}
+
+.tt-token-ring {
+  padding: 0.35rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 30%, #fff6e2, var(--parchment-deep));
+  box-shadow: inset 0 0.2rem 0.5rem rgba(74, 47, 24, 0.4);
+}
+
+.tt-token-ring img,
+.tt-token-ring [role='img'] {
+  border-radius: 999px;
+  box-shadow: 0 0 0 0.12rem rgba(74, 47, 24, 0.55);
+}
+
+.tt-nameplate {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.tt-login {
+  margin: 0 0 0.55rem;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--wood-dark);
+  text-shadow: 0 0.08rem 0 rgba(255, 245, 220, 0.7);
+  word-break: break-word;
+}
+
+/* Carved wooden banner for the class. */
+.tt-banner {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.4rem 1.4rem;
+  color: #fbf1d8;
+  background: linear-gradient(180deg, var(--wood-light), var(--wood) 60%, var(--wood-dark));
+  box-shadow:
+    inset 0 0.1rem 0.2rem rgba(255, 240, 210, 0.3),
+    inset 0 -0.15rem 0.3rem rgba(0, 0, 0, 0.35),
+    0 0.35rem 0.7rem rgba(51, 38, 26, 0.35);
+  /* Ribbon banner shape with notched ends. */
+  clip-path: polygon(
+    0 0, 100% 0, 96% 50%, 100% 100%, 0 100%, 4% 50%
+  );
+}
+
+.tt-banner-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #e7cf9a;
+}
+
+.tt-banner-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.tt-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.9rem;
+}
+
+/* Level as a chunky wooden die. */
+.tt-die {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 0.7rem;
+  background: linear-gradient(150deg, #fff4dc, var(--parchment-deep) 65%, #cbb684);
+  box-shadow:
+    inset 0 0.15rem 0.3rem rgba(255, 255, 255, 0.7),
+    inset 0 -0.2rem 0.4rem rgba(107, 68, 35, 0.45),
+    0 0.4rem 0.8rem rgba(51, 38, 26, 0.4),
+    0 0 0 0.22rem var(--wood-dark);
+  transform: rotate(-4deg);
+}
+
+.tt-die-label {
+  font-size: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-soft);
+}
+
+.tt-die-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--brick);
+}
+
+.tt-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.tt-rank-label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-soft);
+}
+
+/* Scoring pips for the overall rank — carved holes that fill mustard. */
+.tt-pips {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tt-pip {
+  width: 0.95rem;
+  height: 0.95rem;
+  border-radius: 999px;
+  background: var(--parchment-deep);
+  box-shadow: inset 0 0.12rem 0.25rem rgba(74, 47, 24, 0.55);
+}
+
+.tt-pip-on {
+  background: radial-gradient(circle at 35% 30%, #f2d675, var(--mustard) 70%, #9c7d24);
+  box-shadow:
+    inset 0 0.1rem 0.2rem rgba(255, 255, 255, 0.6),
+    0 0 0.4rem rgba(202, 164, 58, 0.8);
+}
+
+/* ---------------------------------------------------------------- hex grid --- */
+
+.tt-hexgrid {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 1.5rem 1rem;
+  justify-items: center;
+}
+
+.tt-hexcell {
+  width: 100%;
+  max-width: 12rem;
+  display: flex;
+  justify-content: center;
+}
+
+/* The wooden hex tile. --rank-accent/--rank-glow arrive from .rank-tier-N. */
+.tt-hex {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.12;
+  /* Flat-top hexagon. */
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+
+  /* The tier halo: a soft coloured glow that grows brighter for higher tiers. */
+  filter: drop-shadow(0 0 0.75rem color-mix(in srgb, var(--rank-glow) 70%, transparent))
+    drop-shadow(0 0.5rem 0.6rem rgba(51, 38, 26, 0.4));
+
+  padding: 0.32rem;
+  /* The tier-tinted border ring shows through the padding gap under the inner face. */
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--rank-glow) 85%, #fff 15%),
+    var(--rank-accent) 55%,
+    color-mix(in srgb, var(--rank-accent) 70%, var(--wood-dark) 30%)
+  );
+
+  transition: transform 180ms ease, filter 180ms ease;
+}
+
+.tt-hex:hover,
+.tt-hex:focus-within {
+  transform: translateY(-0.25rem) scale(1.03);
+  filter: drop-shadow(0 0 1.2rem color-mix(in srgb, var(--rank-glow) 85%, transparent))
+    drop-shadow(0 0.7rem 0.7rem rgba(51, 38, 26, 0.45));
+}
+
+/* Inner parchment face, inset so the tier ring frames it. */
+.tt-hex-inner {
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.12rem;
+  padding: 0.5rem;
+  text-align: center;
+  background:
+    radial-gradient(
+      80% 60% at 50% 20%,
+      color-mix(in srgb, var(--rank-glow) 22%, #fff8ea),
+      #f4ead0 70%
+    );
+  box-shadow: inset 0 0 1rem rgba(107, 68, 35, 0.3);
+}
+
+.tt-hex-tier {
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  /* Tier label tinted, darkened enough to stay readable on the light face. */
+  color: color-mix(in srgb, var(--rank-accent) 78%, #3a2a1a);
+}
+
+.tt-hex-code {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--wood-dark);
+}
+
+.tt-hex-value {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1;
+  color: color-mix(in srgb, var(--rank-accent) 82%, #2a1e12);
+  text-shadow: 0 0.06rem 0 rgba(255, 250, 235, 0.8);
+}
+
+.tt-hex-metric {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  max-width: 92%;
+  overflow-wrap: break-word;
+}
+
+.tt-hex-flag {
+  margin-top: 0.1rem;
+  font-size: 0.55rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  padding: 0.08rem 0.45rem;
+  border-radius: 999px;
+  color: #fbf1d8;
+  background: var(--forest);
+  box-shadow: 0 0.1rem 0.2rem rgba(51, 38, 26, 0.4);
+}
+
+.tt-hex-note {
+  margin-top: 0.15rem;
+  font-size: 0.58rem;
+  line-height: 1.25;
+  color: var(--ink-soft);
+  max-width: 90%;
+  /* Keep the hex tidy: clamp the optional explanation to two lines. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------- motion ----- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .tt-die {
+    animation: tt-die-settle 6s ease-in-out infinite;
+  }
+
+  .tt-pip-on {
+    animation: tt-pip-pulse 3.5s ease-in-out infinite;
+  }
+
+  .tt-hex {
+    animation: tt-hex-breathe 5s ease-in-out infinite;
+  }
+
+  /* Stagger the hex halos so the board shimmers rather than blinks in unison. */
+  .tt-hexcell:nth-child(2) .tt-hex { animation-delay: 0.5s; }
+  .tt-hexcell:nth-child(3) .tt-hex { animation-delay: 1s; }
+  .tt-hexcell:nth-child(4) .tt-hex { animation-delay: 1.5s; }
+  .tt-hexcell:nth-child(5) .tt-hex { animation-delay: 2s; }
+  .tt-hexcell:nth-child(6) .tt-hex { animation-delay: 2.5s; }
+
+  @keyframes tt-die-settle {
+    0%, 92%, 100% { transform: rotate(-4deg); }
+    95% { transform: rotate(2deg); }
+    97% { transform: rotate(-2deg); }
+  }
+
+  @keyframes tt-pip-pulse {
+    0%, 100% { box-shadow: inset 0 0.1rem 0.2rem rgba(255, 255, 255, 0.6), 0 0 0.4rem rgba(202, 164, 58, 0.8); }
+    50% { box-shadow: inset 0 0.1rem 0.2rem rgba(255, 255, 255, 0.6), 0 0 0.8rem rgba(202, 164, 58, 1); }
+  }
+
+  @keyframes tt-hex-breathe {
+    0%, 100% {
+      filter: drop-shadow(0 0 0.6rem color-mix(in srgb, var(--rank-glow) 60%, transparent))
+        drop-shadow(0 0.5rem 0.6rem rgba(51, 38, 26, 0.4));
+    }
+    50% {
+      filter: drop-shadow(0 0 1.1rem color-mix(in srgb, var(--rank-glow) 88%, transparent))
+        drop-shadow(0 0.5rem 0.6rem rgba(51, 38, 26, 0.4));
+    }
+  }
+}

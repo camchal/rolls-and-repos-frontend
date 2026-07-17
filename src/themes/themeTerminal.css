@@ -1,0 +1,444 @@
+/* Terminal theme — a retro cyberdeck / phosphor CRT readout.
+ *
+ * ALL colour, gradients, scanlines, glows and animation live here as classes — never
+ * an inline style attribute — so the production CSP can stay `style-src 'self'`
+ * (SEC-018). Per-stat tier colour is NEVER hardcoded: the lit bar segments and phosphor
+ * bloom read var(--rank-accent)/var(--rank-glow), which rankTier(...).className sets on
+ * each stat element (rankTheme.css). Higher tiers therefore glow more.
+ *
+ * Palette: pure-black screen, phosphor green (#33ff77) primary, amber (#ffb000) accent. */
+
+.term {
+  --term-bg: #000000;
+  --term-green: #33ff77;
+  --term-green-dim: #1e8f47;
+  --term-amber: #ffb000;
+  --term-ink: #b6ffce;
+  --term-ink-dim: #4f8f6a;
+  --term-line: rgba(51, 255, 119, 0.28);
+  --term-line-soft: rgba(51, 255, 119, 0.14);
+
+  font-family: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo,
+    Consolas, "Liberation Mono", monospace;
+  background: var(--term-bg);
+  color: var(--term-green);
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+  border-radius: 12px;
+}
+
+/* The screen — pure black with a subtle inner phosphor bloom around the edges. */
+.term__screen {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(1rem, 3vw, 2rem);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(51, 255, 119, 0.06), transparent 60%),
+    var(--term-bg);
+  border: 1px solid var(--term-line);
+  border-radius: 8px;
+  box-shadow:
+    inset 0 0 60px rgba(51, 255, 119, 0.06),
+    0 0 24px rgba(51, 255, 119, 0.08);
+  text-shadow: 0 0 6px rgba(51, 255, 119, 0.45);
+}
+
+/* Faint horizontal scanlines drifting down the whole screen. */
+.term__scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0) 0,
+    rgba(0, 0, 0, 0) 2px,
+    rgba(0, 0, 0, 0.28) 3px,
+    rgba(0, 0, 0, 0.28) 4px
+  );
+  background-size: 100% 4px;
+  mix-blend-mode: multiply;
+}
+
+/* Soft CRT vignette in the corners. */
+.term__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.55));
+}
+
+/* --- Framed windows: thin bordered blocks with a title bar. --- */
+.term__window {
+  position: relative;
+  z-index: 4;
+  border: 1px solid var(--term-line);
+  border-radius: 4px;
+  background: rgba(51, 255, 119, 0.02);
+}
+
+.term__window + .term__window {
+  margin-top: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.term__window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--term-line-soft);
+  background: rgba(51, 255, 119, 0.05);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--term-ink-dim);
+}
+
+.term__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--term-green-dim);
+  box-shadow: 0 0 6px var(--term-green);
+}
+
+.term__window-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Boot header --- */
+.term__boot-body {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(0.75rem, 3vw, 1.5rem);
+  padding: clamp(0.75rem, 2vw, 1.25rem);
+}
+
+.term__portrait {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 4px;
+  line-height: 0;
+}
+
+/* Portrait rendered as a green-tinted CRT feed inside a bracketed frame. */
+.term__portrait :where(img, [role="img"]) {
+  border-radius: 2px !important;
+  filter: grayscale(0.25) saturate(1.05) brightness(1.02)
+    drop-shadow(0 0 8px rgba(51, 255, 119, 0.4));
+}
+
+.term__portrait-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px solid var(--term-green);
+  box-shadow: 0 0 10px rgba(51, 255, 119, 0.35), inset 0 0 12px rgba(51, 255, 119, 0.12);
+}
+/* Corner ticks on the portrait frame. */
+.term__portrait-frame::before,
+.term__portrait-frame::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border: 1px solid var(--term-amber);
+}
+.term__portrait-frame::before {
+  top: -1px;
+  left: -1px;
+  border-right: none;
+  border-bottom: none;
+}
+.term__portrait-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-left: none;
+  border-top: none;
+}
+
+.term__bootlines {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.term__line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+  line-height: 1.4;
+}
+
+.term__prompt {
+  color: var(--term-amber);
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.5);
+}
+
+.term__key {
+  color: var(--term-ink-dim);
+  letter-spacing: 0.06em;
+}
+
+.term__key--rank {
+  margin-left: 0.75rem;
+}
+
+.term__val {
+  color: var(--term-ink);
+  letter-spacing: 0.02em;
+}
+
+.term__val--user {
+  color: var(--term-green);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 0 10px rgba(51, 255, 119, 0.6);
+}
+
+.term__val--amber {
+  color: var(--term-amber);
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(255, 176, 0, 0.5);
+}
+
+/* Overall rank chip — tinted by the overall tier variables. */
+.term__rank {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid var(--rank-accent);
+  border-radius: 3px;
+  color: var(--rank-glow);
+  text-shadow: 0 0 8px var(--rank-glow);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--rank-glow) 40%, transparent),
+    inset 0 0 8px color-mix(in srgb, var(--rank-accent) 30%, transparent);
+}
+
+.term__rank-num {
+  font-weight: 700;
+}
+
+.term__rank-name {
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Blinking block cursor. */
+.term__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  transform: translateY(0.15em);
+  background: var(--term-green);
+  box-shadow: 0 0 8px rgba(51, 255, 119, 0.7);
+}
+
+.term__cursor--footer {
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.15rem;
+}
+
+/* --- Stat readout lines --- */
+.term__statlist {
+  list-style: none;
+  margin: 0;
+  padding: clamp(0.75rem, 2vw, 1.1rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.term__stat {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--rank-accent) 55%, transparent);
+  border-left: 3px solid var(--rank-accent);
+  border-radius: 3px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--rank-accent) 10%, transparent),
+    transparent 60%
+  );
+}
+
+.term__stat-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.term__code {
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  color: var(--term-green);
+}
+
+.term__value {
+  font-weight: 700;
+  font-size: 1rem;
+  min-width: 2ch;
+  color: var(--rank-glow);
+  text-shadow: 0 0 8px var(--rank-glow);
+}
+
+.term__infinity {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.term__flag {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  color: var(--term-amber);
+  text-shadow: 0 0 6px rgba(255, 176, 0, 0.5);
+}
+
+.term__tier {
+  margin-left: auto;
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--rank-glow);
+  opacity: 0.9;
+}
+
+/* Segmented bar meter — 20 fixed blocks; the first N are lit by the component. The lit
+ * blocks read the tier variables so higher tiers bloom more. No dynamic inline width. */
+.term__meter {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  margin-bottom: 0.45rem;
+}
+
+.term__seg {
+  flex: 1;
+  border-radius: 1px;
+  background: rgba(51, 255, 119, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(51, 255, 119, 0.12);
+}
+
+.term__seg--on {
+  background: var(--rank-accent);
+  box-shadow: 0 0 8px var(--rank-glow), inset 0 0 2px var(--rank-glow);
+}
+
+.term__metric {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  color: var(--term-ink-dim);
+  text-transform: uppercase;
+}
+
+.term__metric-mark {
+  color: var(--term-amber);
+  opacity: 0.7;
+}
+
+.term__explain {
+  margin-top: 0.3rem;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--term-ink);
+  opacity: 0.82;
+}
+
+/* --- Footer --- */
+.term__footer {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: clamp(0.75rem, 2vw, 1.25rem);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--term-ink-dim);
+  text-transform: uppercase;
+}
+
+@media (min-width: 720px) {
+  .term__statlist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.1rem;
+  }
+}
+
+/* Motion — scanline drift, phosphor flicker and cursor blink only when allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  .term__scanlines {
+    animation: term-scan 8s linear infinite;
+  }
+
+  .term__screen {
+    animation: term-flicker 6s steps(60) infinite;
+  }
+
+  .term__cursor {
+    animation: term-blink 1.05s steps(1) infinite;
+  }
+
+  .term__seg--on {
+    animation: term-seg-pulse 3.4s ease-in-out infinite;
+  }
+}
+
+@keyframes term-scan {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 100vh;
+  }
+}
+
+@keyframes term-flicker {
+  0%,
+  100% {
+    box-shadow: inset 0 0 60px rgba(51, 255, 119, 0.06), 0 0 24px rgba(51, 255, 119, 0.08);
+  }
+  47% {
+    box-shadow: inset 0 0 60px rgba(51, 255, 119, 0.06), 0 0 24px rgba(51, 255, 119, 0.08);
+  }
+  50% {
+    box-shadow: inset 0 0 72px rgba(51, 255, 119, 0.11), 0 0 30px rgba(51, 255, 119, 0.12);
+  }
+  53% {
+    box-shadow: inset 0 0 60px rgba(51, 255, 119, 0.06), 0 0 24px rgba(51, 255, 119, 0.08);
+  }
+}
+
+@keyframes term-blink {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes term-seg-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 8px var(--rank-glow), inset 0 0 2px var(--rank-glow);
+  }
+  50% {
+    box-shadow: 0 0 12px var(--rank-glow), inset 0 0 3px var(--rank-glow);
+  }
+}

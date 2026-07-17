@@ -27,6 +27,17 @@ npm run build     # production bundle (no source maps)
 Set `VITE_API_BASE_URL` (see `.env.example`) to point at the backend; empty means
 same origin.
 
+## Dev tools — mock data service
+In **dev mode only**, a "🧪 Dev preview" dropdown appears above the lookup form. It
+serves fake data for every result type (each character class, zero-activity, maxed,
+the ∞/partial mega-account, plus loading and every error/malformed state) through the
+real client → shape-guard → render path — no backend needed. You can also deep-link a
+scenario: `?u=@mock:<scenario>` (e.g. `?u=@mock:unmeasurable`).
+
+The mock module (`src/dev/`) is reached only behind `import.meta.env.DEV`, so it and all
+of its fake data are **tree-shaken out of the production bundle**; `scripts/check-bundle.sh`
+fails the build if the `@mock:` sentinel ever appears in `dist/`.
+
 ## Contract types
 `src/api/types.ts` is generated from the backend's published OpenAPI contract,
 vendored here as `contract/openapi.v1.json`. Never hand-edit either:

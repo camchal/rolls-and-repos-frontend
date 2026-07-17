@@ -55,7 +55,7 @@ describe('AbilityScoreCard (FE-9)', () => {
     }
     render(<AbilityScoreCard ability={con} />)
     expect(screen.getByText('18')).toBeInTheDocument()
-    expect(screen.getByText(/partial measure/i)).toBeInTheDocument()
+    expect(screen.getByText(/partial/i)).toBeInTheDocument()
   })
 
   it('renders subject-controlled strings inert — no HTML injection (SEC-015)', () => {

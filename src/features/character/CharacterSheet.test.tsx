@@ -7,7 +7,7 @@ describe('CharacterSheet (FE-10)', () => {
     const { container } = render(<CharacterSheet sheet={sampleSheet} />)
     expect(screen.getByRole('heading', { name: 'octocat' })).toBeInTheDocument()
     expect(screen.getByText('Bard')).toBeInTheDocument()
-    expect(screen.getByText(/level 12/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/level 12/i)).toBeInTheDocument()
 
     // overallRank 5 → Mythic in the header (the CHA card also shows tier 5 by FR-051).
     const header = container.querySelector('header')
@@ -55,6 +55,6 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByLabelText('beyond measure')).toHaveTextContent('∞')
     // a mega-account is still a valid, fully-rendered sheet with a class and level
     expect(screen.getByText('Wizard')).toBeInTheDocument()
-    expect(screen.getByText(/level 19/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/level 19/i)).toBeInTheDocument()
   })
 })

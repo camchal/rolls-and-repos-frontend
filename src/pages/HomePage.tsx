@@ -25,7 +25,7 @@ export function HomePage({ initialUsername = '' }: HomePageProps) {
   return (
     <div className="flex flex-col gap-6">
       {import.meta.env.DEV && <DevScenarioPicker onSelect={handleSubmit} />}
-      <p className="text-slate-600">
+      <p className="text-slate-300">
         Enter a GitHub username to roll their D&amp;D character sheet.
       </p>
       <UsernameForm onSubmit={handleSubmit} isPending={isFetching && username.length > 0} />

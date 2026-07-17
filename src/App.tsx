@@ -9,11 +9,11 @@ export default function App() {
   const isShare = params.get('view') === 'share' && username.length > 0
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen">
       <main className="mx-auto max-w-3xl p-6">
-        <header className="mb-6">
-          <h1 className="text-3xl font-bold">Rolls &amp; Repos</h1>
-          <p className="text-sm text-slate-500">A GitHub profile, rolled as a D&amp;D character.</p>
+        <header className="mb-6 text-center">
+          <h1 className="jrpg-title font-pixel text-4xl">Rolls &amp; Repos</h1>
+          <p className="jrpg-subtitle mt-1 text-sm">A GitHub profile, rolled as a D&amp;D character.</p>
         </header>
         {isShare ? (
           <SharePage username={username} />

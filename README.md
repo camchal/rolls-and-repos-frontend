@@ -15,5 +15,24 @@ security threat model, and ADRs are the **system of record** and live in the
 - No `dangerouslySetInnerHTML`; GitHub-supplied strings are rendered as escaped text.
 - Avatar/links pass a `https:`-only `safeUrl()` check; strict CSP in production.
 
+## Local development
+```bash
+npm ci          # install from the committed lockfile
+npm run dev      # Vite dev server
+npm test         # Vitest + React Testing Library
+npm run lint      # ESLint (react/no-danger + jsx-a11y fail the build)
+npm run typecheck # tsc, no emit
+npm run build     # production bundle (no source maps)
+```
+Set `VITE_API_BASE_URL` (see `.env.example`) to point at the backend; empty means
+same origin.
+
+## Contract types
+`src/api/types.ts` is generated from the backend's published OpenAPI contract,
+vendored here as `contract/openapi.v1.json`. Never hand-edit either:
+- `npm run sync:contract` — refresh the vendored contract from the sibling backend repo.
+- `npm run gen:types` — regenerate `types.ts` from the vendored contract.
+CI fails on any drift between the contract and the committed types.
+
 ## Status
-Scaffold pending — see the backend `tasks.md` (not yet written) for the build order.
+Phase 7 (frontend) in progress — see the backend `tasks.md` for the build order (FE-1…16).

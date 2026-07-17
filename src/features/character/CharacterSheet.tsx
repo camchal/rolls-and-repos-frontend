@@ -44,7 +44,7 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
         ))}
       </ul>
 
-      <footer className="mt-4 text-xs text-slate-400">
+      <footer className="mt-4 text-xs text-slate-600">
         {uncalibrated && <span>Scores are uncalibrated. </span>}
         <span>
           calibration {sheet.calibrationVersion} · rank {sheet.rankVersion}

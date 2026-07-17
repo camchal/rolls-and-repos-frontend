@@ -28,7 +28,7 @@ export function ShareBar({ url }: ShareBarProps) {
         type="text"
         readOnly
         value={url}
-        className="flex-1 rounded border border-slate-300 px-2 py-1 text-sm text-slate-700"
+        className="flex-1 rounded border border-slate-500 px-2 py-1 text-sm text-slate-700"
       />
       <button
         type="button"

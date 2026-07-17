@@ -27,6 +27,37 @@ describe('AbilityScoreCard (FE-9)', () => {
     expect(container.querySelector('[style]')).toBeNull()
   })
 
+  it('renders an unmeasurable ability as ∞ with a Beyond Measure badge, not its value (FR-017)', () => {
+    const wis: AbilityScore = {
+      ability: 'WIS',
+      value: 3,
+      drivingMetric: 'Engagement',
+      explanation: "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account.",
+      tierIndex: 0,
+      unmeasurable: true,
+    }
+    render(<AbilityScoreCard ability={wis} />)
+    expect(screen.getByLabelText('beyond measure')).toHaveTextContent('∞')
+    expect(screen.getByText('Beyond Measure')).toBeInTheDocument()
+    // the sentinel value and its floor tier name are NOT shown
+    expect(screen.queryByText('3')).toBeNull()
+    expect(screen.queryByText('Common')).toBeNull()
+  })
+
+  it('marks a partial ability (CON from age alone) while still showing its value (FR-018)', () => {
+    const con: AbilityScore = {
+      ability: 'CON',
+      value: 18,
+      drivingMetric: 'AccountAgeDays',
+      explanation: 'derived from account age alone.',
+      tierIndex: 4,
+      partial: true,
+    }
+    render(<AbilityScoreCard ability={con} />)
+    expect(screen.getByText('18')).toBeInTheDocument()
+    expect(screen.getByText(/partial measure/i)).toBeInTheDocument()
+  })
+
   it('renders subject-controlled strings inert — no HTML injection (SEC-015)', () => {
     const malicious: AbilityScore = {
       ability: '<script>alert(1)</script>',

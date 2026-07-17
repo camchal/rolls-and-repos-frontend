@@ -1,5 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
-import { sampleSheet } from '../../test/fixtures'
+import { sampleSheet, unmeasurableSheet } from '../../test/fixtures'
 import { CharacterSheet } from './CharacterSheet'
 
 describe('CharacterSheet (FE-10)', () => {
@@ -43,5 +43,18 @@ describe('CharacterSheet (FE-10)', () => {
   it('flags an uncalibrated sheet', () => {
     render(<CharacterSheet sheet={sampleSheet} />)
     expect(screen.getByText(/scores are uncalibrated/i)).toBeInTheDocument()
+  })
+
+  it('shows a Beyond Measure badge only when a stat is unmeasurable (FR-017)', () => {
+    const { rerender } = render(<CharacterSheet sheet={sampleSheet} />)
+    expect(screen.queryByText(/beyond measure/i)).toBeNull()
+
+    rerender(<CharacterSheet sheet={unmeasurableSheet} />)
+    // header sheet-level badge + the WIS card's ∞ badge
+    expect(screen.getAllByText(/beyond measure/i).length).toBeGreaterThan(0)
+    expect(screen.getByLabelText('beyond measure')).toHaveTextContent('∞')
+    // a mega-account is still a valid, fully-rendered sheet with a class and level
+    expect(screen.getByText('Wizard')).toBeInTheDocument()
+    expect(screen.getByText(/level 19/i)).toBeInTheDocument()
   })
 })

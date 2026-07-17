@@ -16,6 +16,9 @@ interface CharacterSheetProps {
 export function CharacterSheet({ sheet }: CharacterSheetProps) {
   const overall = rankTier(sheet.overallRank)
   const uncalibrated = sheet.calibrationVersion.includes('uncalibrated')
+  // Presentation-derived (not derivation): flag a sheet whose owner is so active that
+  // GitHub couldn't measure some stats (FR-017). A badge of honour, not an error.
+  const beyondMeasure = sheet.abilities.some((ability) => ability.unmeasurable === true)
 
   return (
     <section
@@ -30,9 +33,19 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
             <ClassBadge characterClass={sheet.class} />
             <span className="text-sm text-slate-600">Level {sheet.level}</span>
           </div>
-          <span className={`rounded px-2 py-0.5 text-xs font-semibold rank-badge ${overall.className}`}>
-            {overall.name}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded px-2 py-0.5 text-xs font-semibold rank-badge ${overall.className}`}>
+              {overall.name}
+            </span>
+            {beyondMeasure && (
+              <span
+                className="rounded px-2 py-0.5 text-xs font-semibold beyond-measure"
+                title="So active that GitHub couldn't fully measure this profile"
+              >
+                ⚡ Beyond Measure
+              </span>
+            )}
+          </div>
         </div>
       </header>
 

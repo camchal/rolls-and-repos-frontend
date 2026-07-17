@@ -37,6 +37,14 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), cspPlugin(apiOrigin)],
+    server: {
+      // Dev-only: proxy the API under /api so the browser only ever makes a
+      // same-origin call (no CORS). Matches the .env.example recommendation;
+      // in prod the real origin comes from VITE_API_BASE_URL + CSP connect-src.
+      proxy: {
+        '/api': { target: 'http://localhost:5231', changeOrigin: true },
+      },
+    },
     build: {
       // SEC-019: no source maps in the production bundle.
       sourcemap: false,

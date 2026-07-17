@@ -12,6 +12,12 @@ export interface AbilityScore {
   drivingMetric: string
   explanation: string
   tierIndex: number
+  /** Beyond measure (FR-017): GitHub could not measure this ability (WIS on hyper-active
+   *  accounts). Rendered as ∞; `value`/`tierIndex` are safe sentinels to ignore. */
+  unmeasurable?: boolean
+  /** Measured from a subset of its metrics (FR-018): CON from account age alone. Still a
+   *  real value, annotated as partial. */
+  partial?: boolean
 }
 
 export interface CharacterSheet {

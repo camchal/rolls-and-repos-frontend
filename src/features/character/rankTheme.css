@@ -20,3 +20,15 @@
 .rank-tier-3 { --rank-accent: #7e22ce; } /* Epic      — purple */
 .rank-tier-4 { --rank-accent: #b45309; } /* Legendary — amber  */
 .rank-tier-5 { --rank-accent: #b91c1c; } /* Mythic    — red    */
+
+/* "Beyond measure" (FR-017): a stat GitHub couldn't count for a hyper-active account.
+ * A distinct cosmic gradient rather than a rank tier — both stops are dark enough that
+ * white text clears WCAG AA (≥7:1). Class-only, never inline, so the CSP holds. */
+.beyond-measure {
+  background-image: linear-gradient(135deg, #4c1d95, #9d174d);
+  color: #ffffff;
+}
+
+.beyond-measure-card {
+  border-color: #6d28d9; /* violet-700 */
+}

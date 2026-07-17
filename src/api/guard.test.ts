@@ -68,6 +68,27 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
     expect(() => parseCharacterSheet({ ...validDto, accountId: 1.5 })).toThrow(ApiError)
   })
 
+  it('parses the optional unmeasurable/partial flags, defaulting absent ones to false (FR-017/018)', () => {
+    const sheet = parseCharacterSheet({
+      ...validDto,
+      abilities: [
+        { ability: 'WIS', value: 3, drivingMetric: 'Engagement', explanation: 'beyond measure', tierIndex: 0, unmeasurable: true },
+        { ability: 'CON', value: 18, drivingMetric: 'AccountAgeDays', explanation: 'age alone', tierIndex: 4, partial: true },
+      ],
+    })
+    expect(sheet.abilities[0]).toMatchObject({ unmeasurable: true, partial: false })
+    expect(sheet.abilities[1]).toMatchObject({ unmeasurable: false, partial: true })
+  })
+
+  it('rejects a non-boolean unmeasurable flag (SEC-021)', () => {
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'WIS', value: 3, drivingMetric: 'E', explanation: 'x', tierIndex: 0, unmeasurable: 'yes' }],
+      }),
+    ).toThrow(ApiError)
+  })
+
   it('throws when any ability element is malformed', () => {
     expect(() =>
       parseCharacterSheet({ ...validDto, abilities: [{ ability: 'INT' }] }),

@@ -19,3 +19,26 @@ export const sampleSheet: CharacterSheet = {
   calibrationVersion: 'v0-uncalibrated',
   rankVersion: 'v0',
 }
+
+/**
+ * A hyper-active "mega-account" sheet (FR-017/018): WIS is beyond measure (unmeasurable)
+ * and CON is partial (account age alone). Mirrors the backend's mega-account golden fixture.
+ */
+export const unmeasurableSheet: CharacterSheet = {
+  accountId: 772,
+  login: 'bagder',
+  avatarUrl: 'https://avatars.githubusercontent.com/u/772?v=4',
+  abilities: [
+    { ability: 'STR', value: 19, drivingMetric: 'Contributions', explanation: '5,000 contributions in the last year.', tierIndex: 4 },
+    { ability: 'DEX', value: 19, drivingMetric: 'DistinctLanguages', explanation: '12 distinct primary languages used.', tierIndex: 4 },
+    { ability: 'CON', value: 20, drivingMetric: 'AccountAgeDays', explanation: "5,000 days on GitHub; the contribution streak is beyond GitHub's measurement limit, so Constitution is from account age alone.", tierIndex: 5, partial: true },
+    { ability: 'INT', value: 20, drivingMetric: 'StarsTop100', explanation: '45,000 stars across the top 100 starred repos.', tierIndex: 5 },
+    { ability: 'WIS', value: 3, drivingMetric: 'Engagement', explanation: "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account.", tierIndex: 0, unmeasurable: true },
+    { ability: 'CHA', value: 20, drivingMetric: 'Followers', explanation: '22,000 followers.', tierIndex: 5 },
+  ],
+  class: 'Wizard', // WIS is excluded; highest measurable is INT(20) → Wizard
+  level: 19,
+  overallRank: 5,
+  calibrationVersion: 'v0-uncalibrated',
+  rankVersion: 'v0',
+}

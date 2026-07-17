@@ -32,6 +32,10 @@ export interface components {
             explanation: string;
             /** Format: int32 */
             tierIndex: number | string;
+            /** @default false */
+            unmeasurable: boolean;
+            /** @default false */
+            partial: boolean;
         };
         CharacterSheetDto: {
             /** Format: int64 */

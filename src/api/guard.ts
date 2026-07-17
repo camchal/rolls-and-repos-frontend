@@ -29,6 +29,13 @@ function toStr(v: unknown): string | null {
   return typeof v === 'string' ? v : null
 }
 
+/** An optional additive boolean flag: absent ⇒ false; a boolean ⇒ itself; any other type is malformed. */
+function toOptionalBool(v: unknown): boolean {
+  if (v === undefined || v === null) return false
+  if (typeof v === 'boolean') return v
+  return malformed()
+}
+
 function malformed(): never {
   throw new ApiError('malformed', 'The character sheet was in an unexpected format.')
 }
@@ -40,6 +47,8 @@ function parseAbility(v: unknown): AbilityScore {
   const drivingMetric = toStr(v.drivingMetric)
   const explanation = toStr(v.explanation)
   const tierIndex = toInt(v.tierIndex)
+  const unmeasurable = toOptionalBool(v.unmeasurable)
+  const partial = toOptionalBool(v.partial)
   if (
     ability === null ||
     value === null ||
@@ -49,7 +58,7 @@ function parseAbility(v: unknown): AbilityScore {
   ) {
     malformed()
   }
-  return { ability, value, drivingMetric, explanation, tierIndex }
+  return { ability, value, drivingMetric, explanation, tierIndex, unmeasurable, partial }
 }
 
 /**

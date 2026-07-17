@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "sync:contract": "bash scripts/sync-contract.sh",
-    "gen:types": "openapi-typescript contract/openapi.v1.json -o src/api/types.ts"
+    "gen:types": "openapi-typescript contract/openapi.v1.json -o src/api/types.ts",
+    "check:bundle": "bash scripts/check-bundle.sh"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.2",

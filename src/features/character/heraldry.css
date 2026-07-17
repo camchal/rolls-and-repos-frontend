@@ -319,8 +319,24 @@
     inset 0 0 22px -6px var(--rank-accent);
 }
 
-.hrl__panel-inner {
+/* The clickable pennant face: a reset button carrying the counter-skew so text stays
+ * upright. Clicking it expands the tier range bar below (FR-030). */
+.hrl__panel-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   transform: skewX(11deg);
+}
+
+.hrl__panel-btn:focus-visible {
+  outline: 2px solid var(--rank-glow, var(--hrl-gold));
+  outline-offset: 4px;
 }
 
 .hrl__panel-top {
@@ -350,6 +366,7 @@
 
 /* Regal gilded numeral. */
 .hrl__value {
+  display: block;
   margin: 0.4rem 0 0.1rem;
   font-size: clamp(2.6rem, 8vw, 4rem);
   font-weight: 900;
@@ -370,6 +387,7 @@
 }
 
 .hrl__metric {
+  display: block;
   margin-top: 0.2rem;
   font-size: 0.68rem;
   font-weight: 700;
@@ -394,6 +412,7 @@
 }
 
 .hrl__explain {
+  display: block;
   margin: 0.6rem 0 0;
   font-family: "Palatino Linotype", Palatino, Georgia, serif;
   font-size: 0.76rem;
@@ -469,4 +488,96 @@
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   color: rgba(243, 233, 210, 0.5);
+}
+
+/* --- Toggle hint + expanded state ----------------------------------------- */
+.hrl__hint {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rank-glow, var(--hrl-gold));
+  opacity: 0.72;
+}
+
+.hrl__panel.is-open .hrl__hint {
+  opacity: 1;
+}
+
+/* An open pennant takes the full row so the six labelled bands have room to breathe. */
+.hrl__panel.is-open {
+  grid-column: 1 / -1;
+}
+
+/* --- Tier range bar (click-to-expand, FR-030) ----------------------------- */
+.hrl__range {
+  transform: skewX(11deg);
+  margin-top: 0.95rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+.hrl__range-caption {
+  margin: 0 0 0.7rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.62);
+}
+
+.hrl__range-track {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hrl__range-seg {
+  position: relative;
+  padding-top: 1.15rem;
+  text-align: center;
+}
+
+.hrl__range-fill {
+  display: block;
+  height: 0.5rem;
+  border-radius: 2px;
+  background: var(--rank-accent, var(--hrl-gold));
+  box-shadow: 0 0 6px -1px var(--rank-glow);
+  opacity: 0.32;
+}
+
+.hrl__range-seg.is-current .hrl__range-fill {
+  opacity: 1;
+  box-shadow: 0 0 10px var(--rank-glow);
+}
+
+.hrl__range-mark {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.72rem;
+  line-height: 1;
+  color: var(--rank-glow, var(--hrl-gold));
+  filter: drop-shadow(0 0 4px var(--rank-glow));
+}
+
+.hrl__range-cap {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.01em;
+  color: rgba(243, 233, 210, 0.72);
+  white-space: nowrap;
+}
+
+.hrl__range-seg.is-current .hrl__range-cap {
+  color: var(--hrl-gold-bright);
+  font-weight: 700;
 }

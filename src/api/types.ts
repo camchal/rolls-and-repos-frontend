@@ -38,6 +38,7 @@ export interface components {
             partial: boolean;
             /** @default false */
             eternal: boolean;
+            tierValueThresholds?: null | (number | string)[];
         };
         CharacterSheetDto: {
             /** Format: int64 */

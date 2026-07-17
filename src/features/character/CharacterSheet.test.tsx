@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { sampleSheet, unmeasurableSheet } from '../../test/fixtures'
 import { CharacterSheet } from './CharacterSheet'
 
@@ -15,9 +16,34 @@ describe('CharacterSheet (FE-10)', () => {
     expect(within(header!).getByText('Mythic')).toBeInTheDocument()
 
     const region = screen.getByRole('region', { name: /character sheet for octocat/i })
+    // each ability is now a toggle button that reveals its range bar
+    expect(within(region).getAllByRole('button')).toHaveLength(6)
     for (const code of ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']) {
-      expect(within(region).getByRole('heading', { name: code })).toBeInTheDocument()
+      expect(within(region).getByText(code)).toBeInTheDocument()
     }
+  })
+
+  it('expands a stat to reveal its tier range bar on click (FR-030)', async () => {
+    const user = userEvent.setup()
+    render(<CharacterSheet sheet={sampleSheet} />)
+
+    const strButton = screen.getByRole('button', { name: /^STR/ })
+    expect(strButton).toHaveAttribute('aria-expanded', 'false')
+
+    await user.click(strButton)
+    expect(strButton).toHaveAttribute('aria-expanded', 'true')
+    // the top tier band label — the raw GitHub numbers behind Mythic
+    expect(screen.getByText('10.5k+')).toBeInTheDocument()
+
+    await user.click(strButton)
+    expect(strButton).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('shows the blend note for CON instead of raw bands (FR-030)', async () => {
+    const user = userEvent.setup()
+    render(<CharacterSheet sheet={sampleSheet} />)
+    await user.click(screen.getByRole('button', { name: /^CON/ }))
+    expect(screen.getByText(/blends account age and streak/i)).toBeInTheDocument()
   })
 
   it('renders a hardened avatar img for a safe CDN url', () => {

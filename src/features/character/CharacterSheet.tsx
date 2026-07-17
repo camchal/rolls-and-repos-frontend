@@ -4,21 +4,24 @@
 // derivation (ADR-0011); the only logic is the rank-theme lookup and the presentation-
 // derived Beyond Measure / Eternal Streak badges (FR-017, FR-019).
 //
-// Every colour, gradient, clip-path, transform and glow lives in heraldry.css as a class
-// (no inline style, SEC-018). A pennant's gilded shine is keyed to its stat's tier via
-// the rank-theme variables (var(--rank-accent) / var(--rank-glow) set by
-// rankTier().className) — never a hardcoded per-tier colour.
+// Each pennant is a toggle button: clicking it expands the tier range bar (FR-030) that
+// shows the real GitHub numbers behind each tier. Every colour, gradient, clip-path,
+// transform and glow lives in heraldry.css as a class (no inline style, SEC-018); a
+// pennant's gilded shine is keyed to its stat's tier via the rank-theme variables.
 
+import { useState } from 'react'
 import type { CharacterSheet as CharacterSheetModel } from '../../api/model'
 import { Avatar } from './Avatar'
 import './heraldry.css'
 import { rankTier } from './rankTheme'
+import { TierRangeBar } from './TierRangeBar'
 
 interface CharacterSheetProps {
   sheet: CharacterSheetModel
 }
 
 export function CharacterSheet({ sheet }: CharacterSheetProps) {
+  const [openAbility, setOpenAbility] = useState<string | null>(null)
   const overall = rankTier(sheet.overallRank)
   const uncalibrated = sheet.calibrationVersion.includes('uncalibrated')
   const beyondMeasure = sheet.abilities.some((ability) => ability.unmeasurable === true)
@@ -82,17 +85,25 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
       <ul className="hrl__stats">
         {sheet.abilities.map((ability) => {
           const tier = rankTier(ability.tierIndex)
+          const open = openAbility === ability.ability
+          const barId = `range-${ability.ability}`
           return (
-            <li key={ability.ability} className={`hrl__panel ${tier.className}`}>
+            <li key={ability.ability} className={`hrl__panel ${tier.className}${open ? ' is-open' : ''}`}>
               <div className="hrl__panel-skew">
                 <span className="hrl__crest" aria-hidden="true">&#10022;</span>
-                <div className="hrl__panel-inner">
-                  <div className="hrl__panel-top">
-                    <h3 className="hrl__code">{ability.ability}</h3>
+                <button
+                  type="button"
+                  className="hrl__panel-btn"
+                  aria-expanded={open}
+                  aria-controls={barId}
+                  onClick={() => setOpenAbility((current) => (current === ability.ability ? null : ability.ability))}
+                >
+                  <span className="hrl__panel-top">
+                    <span className="hrl__code">{ability.ability}</span>
                     <span className="hrl__tier">{tier.name}</span>
-                  </div>
+                  </span>
 
-                  <div className="hrl__value" aria-hidden={ability.unmeasurable ? 'true' : undefined}>
+                  <span className="hrl__value">
                     {ability.unmeasurable ? (
                       <span className="hrl__infinity" aria-label="beyond measure">
                         &#8734;
@@ -100,15 +111,19 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
                     ) : (
                       ability.value
                     )}
-                  </div>
+                  </span>
 
-                  <div className="hrl__metric">{ability.drivingMetric}</div>
+                  <span className="hrl__metric">{ability.drivingMetric}</span>
 
-                  {ability.eternal ? <div className="hrl__flag">Eternal</div> : null}
-                  {ability.partial ? <div className="hrl__flag hrl__flag--partial">Partial</div> : null}
+                  {ability.eternal ? <span className="hrl__flag">Eternal</span> : null}
+                  {ability.partial ? <span className="hrl__flag hrl__flag--partial">Partial</span> : null}
 
-                  {ability.explanation ? <p className="hrl__explain">{ability.explanation}</p> : null}
-                </div>
+                  {ability.explanation ? <span className="hrl__explain">{ability.explanation}</span> : null}
+
+                  <span className="hrl__hint" aria-hidden="true">{open ? 'Hide range' : 'Show range'}</span>
+                </button>
+
+                {open ? <TierRangeBar id={barId} ability={ability} /> : null}
               </div>
             </li>
           )

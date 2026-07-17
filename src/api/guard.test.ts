@@ -97,4 +97,31 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
       parseCharacterSheet({ ...validDto, abilities: [null] }),
     ).toThrow(ApiError)
   })
+
+  it('coerces the optional tierValueThresholds array, absent ⇒ undefined (FR-030)', () => {
+    const sheet = parseCharacterSheet({
+      ...validDto,
+      abilities: [
+        { ability: 'STR', value: 12, drivingMetric: 'Contributions', explanation: 'x', tierIndex: 2, tierValueThresholds: [0, '100', 260, 600, 1900, '10500'] },
+        { ability: 'CON', value: 14, drivingMetric: 'AccountAgeDays', explanation: 'x', tierIndex: 3 },
+      ],
+    })
+    expect(sheet.abilities[0]?.tierValueThresholds).toEqual([0, 100, 260, 600, 1900, 10500])
+    expect(sheet.abilities[1]?.tierValueThresholds).toBeUndefined()
+  })
+
+  it('rejects a malformed tierValueThresholds: non-array or non-integer element (SEC-021)', () => {
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'STR', value: 12, drivingMetric: 'C', explanation: 'x', tierIndex: 2, tierValueThresholds: 'nope' }],
+      }),
+    ).toThrow(ApiError)
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'STR', value: 12, drivingMetric: 'C', explanation: 'x', tierIndex: 2, tierValueThresholds: [0, 1.5] }],
+      }),
+    ).toThrow(ApiError)
+  })
 })

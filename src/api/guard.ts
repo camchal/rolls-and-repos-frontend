@@ -36,6 +36,16 @@ function toOptionalBool(v: unknown): boolean {
   return malformed()
 }
 
+/** An optional additive array of contract integers: absent/null ⇒ undefined; otherwise every
+ *  element must coerce, else the whole body is malformed. */
+function toOptionalIntArray(v: unknown): number[] | undefined {
+  if (v === undefined || v === null) return undefined
+  if (!Array.isArray(v)) return malformed()
+  const out = v.map(toInt)
+  if (out.some((n) => n === null)) return malformed()
+  return out as number[]
+}
+
 function malformed(): never {
   throw new ApiError('malformed', 'The character sheet was in an unexpected format.')
 }
@@ -50,6 +60,7 @@ function parseAbility(v: unknown): AbilityScore {
   const unmeasurable = toOptionalBool(v.unmeasurable)
   const partial = toOptionalBool(v.partial)
   const eternal = toOptionalBool(v.eternal)
+  const tierValueThresholds = toOptionalIntArray(v.tierValueThresholds)
   if (
     ability === null ||
     value === null ||
@@ -59,7 +70,17 @@ function parseAbility(v: unknown): AbilityScore {
   ) {
     malformed()
   }
-  return { ability, value, drivingMetric, explanation, tierIndex, unmeasurable, partial, eternal }
+  return {
+    ability,
+    value,
+    drivingMetric,
+    explanation,
+    tierIndex,
+    unmeasurable,
+    partial,
+    eternal,
+    tierValueThresholds,
+  }
 }
 
 /**

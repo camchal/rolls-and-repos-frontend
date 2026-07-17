@@ -1,0 +1,22 @@
+/* Rank-tier theme (ADR-0011, SEC-018).
+ *
+ * ALL tier colour lives here as CSS classes / custom properties — never as an inline
+ * style attribute — so the production CSP can stay `style-src 'self'` without
+ * 'unsafe-inline'. Changing the entire rank look is a one-file edit here (FR-057).
+ * The accent shades are 700-level so white badge text clears WCAG AA (FE-14). */
+
+.rank-tier {
+  border-color: var(--rank-accent);
+}
+
+.rank-badge {
+  background-color: var(--rank-accent);
+  color: #ffffff;
+}
+
+.rank-tier-0 { --rank-accent: #475569; } /* Common    — slate  */
+.rank-tier-1 { --rank-accent: #15803d; } /* Uncommon  — green  */
+.rank-tier-2 { --rank-accent: #1d4ed8; } /* Rare      — blue   */
+.rank-tier-3 { --rank-accent: #7e22ce; } /* Epic      — purple */
+.rank-tier-4 { --rank-accent: #b45309; } /* Legendary — amber  */
+.rank-tier-5 { --rank-accent: #b91c1c; } /* Mythic    — red    */

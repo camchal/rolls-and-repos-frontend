@@ -1,0 +1,79 @@
+import { ApiError } from './client'
+import { parseCharacterSheet } from './guard'
+
+const validDto = {
+  accountId: '583231', // arrives as a string (STJ) — must coerce
+  login: 'octocat',
+  avatarUrl: 'https://avatars.githubusercontent.com/u/583231',
+  abilities: [
+    {
+      ability: 'INT',
+      value: 17,
+      drivingMetric: 'StarsTop100',
+      explanation: '12,400 stars across top repos',
+      tierIndex: '5', // string int
+    },
+    {
+      ability: 'STR',
+      value: '9', // string int
+      drivingMetric: 'Contributions',
+      explanation: '900 contributions',
+      tierIndex: 2,
+    },
+  ],
+  class: 'Wizard',
+  level: 7,
+  overallRank: '5',
+  calibrationVersion: 'v0-uncalibrated',
+  rankVersion: 'v0',
+}
+
+describe('parseCharacterSheet (FE-5, SEC-021)', () => {
+  it('accepts a valid sheet and coerces number|string ints to numbers', () => {
+    const sheet = parseCharacterSheet(validDto)
+    expect(sheet.accountId).toBe(583231)
+    expect(sheet.overallRank).toBe(5)
+    expect(sheet.level).toBe(7)
+    expect(sheet.class).toBe('Wizard')
+    expect(typeof sheet.accountId).toBe('number')
+    expect(sheet.abilities).toHaveLength(2)
+    expect(sheet.abilities[0]).toMatchObject({ ability: 'INT', value: 17, tierIndex: 5 })
+    expect(sheet.abilities[1]?.value).toBe(9)
+    expect(typeof sheet.abilities[0]?.tierIndex).toBe('number')
+  })
+
+  it('throws a malformed ApiError (never a crash) on a non-object body', () => {
+    for (const bad of [null, undefined, 42, 'x', [], true]) {
+      const err = (() => {
+        try {
+          parseCharacterSheet(bad)
+        } catch (e) {
+          return e
+        }
+      })()
+      expect(err).toBeInstanceOf(ApiError)
+      expect((err as ApiError).kind).toBe('malformed')
+    }
+  })
+
+  it('throws on a missing required field', () => {
+    const { level: _level, ...missingLevel } = validDto
+    expect(() => parseCharacterSheet(missingLevel)).toThrow(/unexpected format/i)
+  })
+
+  it('throws on wrong-typed fields', () => {
+    expect(() => parseCharacterSheet({ ...validDto, login: 123 })).toThrow(ApiError)
+    expect(() => parseCharacterSheet({ ...validDto, abilities: 'nope' })).toThrow(ApiError)
+    expect(() => parseCharacterSheet({ ...validDto, accountId: 'not-a-number' })).toThrow(ApiError)
+    expect(() => parseCharacterSheet({ ...validDto, accountId: 1.5 })).toThrow(ApiError)
+  })
+
+  it('throws when any ability element is malformed', () => {
+    expect(() =>
+      parseCharacterSheet({ ...validDto, abilities: [{ ability: 'INT' }] }),
+    ).toThrow(ApiError)
+    expect(() =>
+      parseCharacterSheet({ ...validDto, abilities: [null] }),
+    ).toThrow(ApiError)
+  })
+})

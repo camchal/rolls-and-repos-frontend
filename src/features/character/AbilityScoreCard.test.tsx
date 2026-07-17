@@ -1,0 +1,47 @@
+import { render, screen } from '@testing-library/react'
+import type { AbilityScore } from '../../api/model'
+import { AbilityScoreCard } from './AbilityScoreCard'
+
+const intAbility: AbilityScore = {
+  ability: 'INT',
+  value: 17,
+  drivingMetric: 'StarsTop100',
+  explanation: '12,400 stars across top repos',
+  tierIndex: 4,
+}
+
+describe('AbilityScoreCard (FE-9)', () => {
+  it('shows the ability, value, explanation, and driving metric (FR-030)', () => {
+    render(<AbilityScoreCard ability={intAbility} />)
+    expect(screen.getByRole('heading', { name: 'INT' })).toBeInTheDocument()
+    expect(screen.getByText('17')).toBeInTheDocument()
+    expect(screen.getByText('12,400 stars across top repos')).toBeInTheDocument()
+    expect(screen.getByText('StarsTop100')).toBeInTheDocument()
+    expect(screen.getByText('Legendary')).toBeInTheDocument() // tierIndex 4
+  })
+
+  it('applies the tier accent class, not an inline style (SEC-018)', () => {
+    const { container } = render(<AbilityScoreCard ability={intAbility} />)
+    const card = container.querySelector('article')
+    expect(card?.className).toContain('rank-tier-4')
+    expect(container.querySelector('[style]')).toBeNull()
+  })
+
+  it('renders subject-controlled strings inert — no HTML injection (SEC-015)', () => {
+    const malicious: AbilityScore = {
+      ability: '<script>alert(1)</script>',
+      value: 3,
+      drivingMetric: '<img src=x onerror=alert(2)>',
+      explanation: '"><svg onload=alert(3)>',
+      tierIndex: 0,
+    }
+    const { container } = render(<AbilityScoreCard ability={malicious} />)
+    // the payloads appear as literal text…
+    expect(screen.getByText('<script>alert(1)</script>')).toBeInTheDocument()
+    expect(screen.getByText('"><svg onload=alert(3)>')).toBeInTheDocument()
+    // …and no live nodes were created from them
+    expect(container.querySelector('script')).toBeNull()
+    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('svg')).toBeNull()
+  })
+})

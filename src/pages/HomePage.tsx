@@ -1,0 +1,34 @@
+// FE-12 — the interactive lookup page (FR-001). Form + live result states; a
+// successful lookup exposes a shareable link (FR-032). Anonymous, no auth (NFR-009).
+
+import { useState } from 'react'
+import { useCharacter } from '../api/useCharacter'
+import { setQuery, shareUrl } from '../app/url'
+import { CharacterResult } from '../features/character/CharacterResult'
+import { ShareBar } from '../features/character/ShareBar'
+import { UsernameForm } from '../features/lookup/UsernameForm'
+
+interface HomePageProps {
+  initialUsername?: string
+}
+
+export function HomePage({ initialUsername = '' }: HomePageProps) {
+  const [username, setUsername] = useState(initialUsername)
+  const { isFetching, isSuccess } = useCharacter(username)
+
+  function handleSubmit(value: string) {
+    setUsername(value)
+    setQuery({ u: value }) // bookmarkable / shareable
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-slate-600">
+        Enter a GitHub username to roll their D&amp;D character sheet.
+      </p>
+      <UsernameForm onSubmit={handleSubmit} isPending={isFetching && username.length > 0} />
+      {isSuccess && username.length > 0 && <ShareBar url={shareUrl(username)} />}
+      <CharacterResult username={username} />
+    </div>
+  )
+}

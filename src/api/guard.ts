@@ -49,6 +49,7 @@ function parseAbility(v: unknown): AbilityScore {
   const tierIndex = toInt(v.tierIndex)
   const unmeasurable = toOptionalBool(v.unmeasurable)
   const partial = toOptionalBool(v.partial)
+  const eternal = toOptionalBool(v.eternal)
   if (
     ability === null ||
     value === null ||
@@ -58,7 +59,7 @@ function parseAbility(v: unknown): AbilityScore {
   ) {
     malformed()
   }
-  return { ability, value, drivingMetric, explanation, tierIndex, unmeasurable, partial }
+  return { ability, value, drivingMetric, explanation, tierIndex, unmeasurable, partial, eternal }
 }
 
 /**

@@ -36,6 +36,8 @@ export interface components {
             unmeasurable: boolean;
             /** @default false */
             partial: boolean;
+            /** @default false */
+            eternal: boolean;
         };
         CharacterSheetDto: {
             /** Format: int64 */

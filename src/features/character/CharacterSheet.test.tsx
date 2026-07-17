@@ -57,4 +57,13 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByText('Wizard')).toBeInTheDocument()
     expect(screen.getByLabelText(/level 19/i)).toBeInTheDocument()
   })
+
+  it('shows an Eternal Streak badge when a stat is eternal (FR-019)', () => {
+    const eternalSheet = {
+      ...sampleSheet,
+      abilities: sampleSheet.abilities.map((a) => (a.ability === 'CON' ? { ...a, eternal: true } : a)),
+    }
+    render(<CharacterSheet sheet={eternalSheet} />)
+    expect(screen.getByText(/eternal streak/i)).toBeInTheDocument()
+  })
 })

@@ -18,6 +18,7 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
   const overall = rankTier(sheet.overallRank)
   const uncalibrated = sheet.calibrationVersion.includes('uncalibrated')
   const beyondMeasure = sheet.abilities.some((ability) => ability.unmeasurable === true)
+  const eternalStreak = sheet.abilities.some((ability) => ability.eternal === true)
 
   return (
     <section aria-label={`Character sheet for ${sheet.login}`} className="jrpg-window jrpg-sheet">
@@ -40,7 +41,15 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
                 className="jrpg-gem beyond-measure"
                 title="So active that GitHub couldn't fully measure this profile"
               >
-                ⚡ Beyond Measure
+                Beyond Measure
+              </span>
+            )}
+            {eternalStreak && (
+              <span
+                className="jrpg-gem beyond-measure"
+                title="A contribution streak that runs past GitHub's one-year measurement window"
+              >
+                Eternal Streak
               </span>
             )}
           </div>

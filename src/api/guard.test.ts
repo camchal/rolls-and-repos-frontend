@@ -73,11 +73,11 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
       ...validDto,
       abilities: [
         { ability: 'WIS', value: 3, drivingMetric: 'Engagement', explanation: 'beyond measure', tierIndex: 0, unmeasurable: true },
-        { ability: 'CON', value: 18, drivingMetric: 'AccountAgeDays', explanation: 'age alone', tierIndex: 4, partial: true },
+        { ability: 'CON', value: 18, drivingMetric: 'AccountAgeDays', explanation: 'eternal', tierIndex: 4, eternal: true },
       ],
     })
-    expect(sheet.abilities[0]).toMatchObject({ unmeasurable: true, partial: false })
-    expect(sheet.abilities[1]).toMatchObject({ unmeasurable: false, partial: true })
+    expect(sheet.abilities[0]).toMatchObject({ unmeasurable: true, partial: false, eternal: false })
+    expect(sheet.abilities[1]).toMatchObject({ unmeasurable: false, partial: false, eternal: true })
   })
 
   it('rejects a non-boolean unmeasurable flag (SEC-021)', () => {

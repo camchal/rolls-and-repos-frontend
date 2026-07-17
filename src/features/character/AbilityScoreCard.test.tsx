@@ -58,6 +58,21 @@ describe('AbilityScoreCard (FE-9)', () => {
     expect(screen.getByText(/partial/i)).toBeInTheDocument()
   })
 
+  it('marks a CON with an eternal streak, keeping its real value (FR-019)', () => {
+    const con: AbilityScore = {
+      ability: 'CON',
+      value: 18,
+      drivingMetric: 'AccountAgeDays',
+      explanation: '3,000 days on GitHub with a streak past the one-year window.',
+      tierIndex: 4,
+      eternal: true,
+    }
+    render(<AbilityScoreCard ability={con} />)
+    expect(screen.getByText('18')).toBeInTheDocument()
+    expect(screen.getByText('∞ Eternal')).toBeInTheDocument()
+    expect(screen.queryByText('Legendary')).toBeNull() // the tier gem is replaced by the eternal badge
+  })
+
   it('renders subject-controlled strings inert — no HTML injection (SEC-015)', () => {
     const malicious: AbilityScore = {
       ability: '<script>alert(1)</script>',

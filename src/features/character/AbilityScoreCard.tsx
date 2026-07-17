@@ -67,6 +67,10 @@ export function AbilityScoreCard({ ability }: AbilityScoreCardProps) {
         <span className="jrpg-card__metric font-pixel">{ability.drivingMetric}</span>
         {beyondMeasure ? (
           <span className="jrpg-gem beyond-measure">Beyond Measure</span>
+        ) : ability.eternal === true ? (
+          <span className="jrpg-gem beyond-measure" title="Streak runs past GitHub's one-year window">
+            ∞ Eternal
+          </span>
         ) : (
           <span className={`jrpg-gem ${tier.className}`}>{tier.name}</span>
         )}

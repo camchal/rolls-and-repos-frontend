@@ -45,6 +45,9 @@ export default tseslint.config(
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       // SEC-015 — no raw HTML injection sink anywhere in the tree.
       'react/no-danger': 'error',
+      // SEC-017/018 — no inline style attribute, so the CSP stays style-src 'self'
+      // without 'unsafe-inline'. All styling is Tailwind classes / rank-theme CSS.
+      'react/forbid-dom-props': ['error', { forbid: ['style'] }],
     },
   },
 

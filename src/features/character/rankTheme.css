@@ -20,11 +20,11 @@
 }
 
 .rank-tier-0 { --rank-accent: #475569; --rank-glow: #94a3b8; } /* Common    — slate  */
-.rank-tier-1 { --rank-accent: #15803d; --rank-glow: #4ade80; } /* Uncommon  — green  */
-.rank-tier-2 { --rank-accent: #1d4ed8; --rank-glow: #60a5fa; } /* Rare      — blue   */
-.rank-tier-3 { --rank-accent: #7e22ce; --rank-glow: #c084fc; } /* Epic      — purple */
+.rank-tier-1 { --rank-accent: #0f766e; --rank-glow: #2dd4bf; } /* Uncommon  — teal   */
+.rank-tier-2 { --rank-accent: #4338ca; --rank-glow: #818cf8; } /* Rare      — indigo */
+.rank-tier-3 { --rank-accent: #9333ea; --rank-glow: #d8b4fe; } /* Epic      — violet */
 .rank-tier-4 { --rank-accent: #b45309; --rank-glow: #fbbf24; } /* Legendary — amber  */
-.rank-tier-5 { --rank-accent: #b91c1c; --rank-glow: #fb7185; } /* Mythic    — red    */
+.rank-tier-5 { --rank-accent: #be123c; --rank-glow: #fb7185; } /* Mythic    — rose   */
 
 /* "Beyond measure" (FR-017): a stat GitHub couldn't count for a hyper-active account.
  * A distinct cosmic gradient; both stops are dark enough that white text clears AA. */

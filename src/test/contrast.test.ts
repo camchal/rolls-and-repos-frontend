@@ -19,7 +19,7 @@ function contrastRatio(a: string, b: string): number {
 
 const WHITE = '#ffffff'
 // tierIndex 0..5 → --rank-accent from rankTheme.css (gem backgrounds, white text)
-const TIER_ACCENTS = ['#475569', '#15803d', '#1d4ed8', '#7e22ce', '#b45309', '#b91c1c']
+const TIER_ACCENTS = ['#475569', '#0f766e', '#4338ca', '#9333ea', '#b45309', '#be123c']
 
 // Dark JRPG palette (index.css)
 const PANEL = '#1b2350' // window / card background

@@ -16,9 +16,11 @@
   --hrl-crimson-deep: #5e1119;
   --hrl-royal: #1e3a8a;
   --hrl-royal-deep: #142657;
-  --hrl-gold: #d4af37;
-  --hrl-gold-bright: #f4d874;
-  --hrl-gold-deep: #a67c1a;
+  /* The metal accent (name, rank numeral, frames). Named "gold" for legacy reasons but
+   * set to a cool platinum. */
+  --hrl-gold: #d4d9e0;
+  --hrl-gold-bright: #f3f5f8;
+  --hrl-gold-deep: #9aa1ab;
   --hrl-bg: #0c0b0a;
   --hrl-parchment: #f3e9d2;
   --hrl-ink: #f1e6cf;
@@ -34,6 +36,18 @@
     var(--hrl-bg);
   color: var(--hrl-ink);
   font-family: "Trajan Pro", "Cinzel", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+}
+
+/* European-style double-rule border framing the sheet edges, drawn in the metal accent. */
+.hrl::after {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  z-index: 3;
+  pointer-events: none;
+  border: 3px double var(--hrl-gold);
+  border-radius: 2px;
+  box-shadow: 0 0 10px -3px var(--hrl-gold-bright), inset 0 0 14px -6px var(--hrl-gold);
 }
 
 /* --- Faint fleur-de-lis motif tiled across the field ------------------------ */
@@ -580,4 +594,35 @@
 .hrl__range-seg.is-current .hrl__range-cap {
   color: var(--hrl-gold-bright);
   font-weight: 700;
+}
+
+/* --- Mobile: stack the header into a centered column, tighten the frame ----- */
+@media (max-width: 480px) {
+  .hrl__header {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .hrl__marquee {
+    flex-basis: auto;
+    min-width: 0;
+  }
+
+  .hrl__subline,
+  .hrl__badges {
+    justify-content: center;
+  }
+
+  .hrl__rank {
+    margin-left: 0;
+  }
+
+  .hrl::after {
+    inset: 7px;
+  }
+
+  .hrl__range-cap {
+    font-size: 0.54rem;
+    letter-spacing: 0;
+  }
 }

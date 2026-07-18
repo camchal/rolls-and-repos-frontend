@@ -1,7 +1,7 @@
 {
   "name": "rolls-and-repos-frontend",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Thin presenter for the Rolls & Repos API — renders a GitHub profile as a D&D character sheet. Holds no secrets, performs no derivation.",
   "scripts": {

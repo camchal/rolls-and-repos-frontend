@@ -33,4 +33,6 @@
   color: #ffffff;
 }
 
-.beyond-measure-card { --rank-accent: #7c3aed; --rank-glow: #c084fc; }
+/* Beyond measure (FR-017): off the six-tier scale entirely, so a distinct cosmic fuchsia
+ * that is none of the tier hues. */
+.beyond-measure-card { --rank-accent: #a21caf; --rank-glow: #e879f9; }

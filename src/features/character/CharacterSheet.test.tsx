@@ -84,6 +84,16 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByLabelText(/level 19/i)).toBeInTheDocument()
   })
 
+  it('renders an unmeasurable stat as beyond-measure, not the Common sentinel (FR-017)', () => {
+    const { container } = render(<CharacterSheet sheet={unmeasurableSheet} />)
+    // the unmeasurable WIS card takes the beyond-measure look, not its tier-0 sentinel
+    const wisCard = container.querySelector('.beyond-measure-card')
+    expect(wisCard).not.toBeNull()
+    expect(within(wisCard as HTMLElement).getByText('WIS')).toBeInTheDocument()
+    expect(within(wisCard as HTMLElement).getByText(/infinite/i)).toBeInTheDocument()
+    expect(within(wisCard as HTMLElement).queryByText(/common/i)).toBeNull()
+  })
+
   it('shows an Eternal Streak badge when a stat is eternal (FR-019)', () => {
     const eternalSheet = {
       ...sampleSheet,

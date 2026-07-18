@@ -87,8 +87,13 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
           const tier = rankTier(ability.tierIndex)
           const open = openAbility === ability.ability
           const barId = `range-${ability.ability}`
+          // Unmeasurable stats carry a safe Common sentinel tier; show them as their own
+          // beyond-measure look and label (FR-017), never as the Common sentinel.
+          const beyond = ability.unmeasurable === true
+          const cardClass = beyond ? 'rank-tier beyond-measure-card' : tier.className
+          const tierName = beyond ? 'Infinite' : tier.name
           return (
-            <li key={ability.ability} className={`hrl__panel ${tier.className}${open ? ' is-open' : ''}`}>
+            <li key={ability.ability} className={`hrl__panel ${cardClass}${open ? ' is-open' : ''}`}>
               <div className="hrl__panel-skew">
                 <span className="hrl__crest" aria-hidden="true">&#10022;</span>
                 <button
@@ -100,7 +105,7 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
                 >
                   <span className="hrl__panel-top">
                     <span className="hrl__code">{ability.ability}</span>
-                    <span className="hrl__tier">{tier.name}</span>
+                    <span className="hrl__tier">{tierName}</span>
                   </span>
 
                   <span className="hrl__value">

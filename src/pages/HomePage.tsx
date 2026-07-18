@@ -3,9 +3,12 @@
 
 import { useState } from 'react'
 import { useCharacter } from '../api/useCharacter'
+import { addRecentUsername } from '../app/recentUsernames'
 import { setQuery, shareUrl } from '../app/url'
+import { DevScenarioPicker } from '../dev/DevScenarioPicker'
 import { CharacterResult } from '../features/character/CharacterResult'
 import { ShareBar } from '../features/character/ShareBar'
+import { RecentUsernames } from '../features/lookup/RecentUsernames'
 import { UsernameForm } from '../features/lookup/UsernameForm'
 
 interface HomePageProps {
@@ -19,14 +22,17 @@ export function HomePage({ initialUsername = '' }: HomePageProps) {
   function handleSubmit(value: string) {
     setUsername(value)
     setQuery({ u: value }) // bookmarkable / shareable
+    addRecentUsername(value) // session recents (dev @mock: keys are ignored by the store)
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <p className="text-slate-600">
+      {import.meta.env.DEV && <DevScenarioPicker onSelect={handleSubmit} />}
+      <p className="text-slate-300">
         Enter a GitHub username to roll their D&amp;D character sheet.
       </p>
       <UsernameForm onSubmit={handleSubmit} isPending={isFetching && username.length > 0} />
+      <RecentUsernames onSelect={handleSubmit} />
       {isSuccess && username.length > 0 && <ShareBar url={shareUrl(username)} />}
       <CharacterResult username={username} />
     </div>

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { HomePage } from './HomePage'
+import { clearRecentUsernames } from '../app/recentUsernames'
 import { sampleSheet } from '../test/fixtures'
 import { jsonResponse, renderWithClient } from '../test/utils'
 
@@ -11,6 +12,7 @@ describe('HomePage (FE-12)', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockReset()
+    clearRecentUsernames() // session recents are a module store — isolate between tests
     window.history.replaceState(null, '', '/')
   })
   afterEach(() => {
@@ -32,6 +34,8 @@ describe('HomePage (FE-12)', () => {
     const share = screen.getByLabelText(/shareable link/i)
     expect(share).toHaveValue(`${window.location.origin}/?u=octocat&view=share`)
     expect(window.location.search).toContain('u=octocat') // bookmarkable
+    // the rolled username is remembered as a clickable session recent
+    expect(screen.getByRole('button', { name: 'octocat' })).toBeInTheDocument()
   })
 
   it('shows a friendly not-found message for a 404 (FR-002)', async () => {

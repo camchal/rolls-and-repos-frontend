@@ -1,2 +1,53 @@
-@import "tailwindcss";
-@import "./features/character/rankTheme.css";
+@import 'tailwindcss';
+@import './features/character/rankTheme.css';
+@import './features/character/jrpg.css';
+
+/* Self-hosted pixel display font (Pixelify Sans, OFL) — bundled under /public/fonts,
+ * so it is same-origin and the strict CSP (`font-src 'self'`) needs no change. */
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fonts/pixelify-sans-400.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Pixelify Sans';
+  src: url('/fonts/pixelify-sans-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --jrpg-bg: #0a0f24;
+  --jrpg-bg-2: #131a3a;
+  --jrpg-panel: #1b2350;
+  --jrpg-panel-2: #10163a;
+  --jrpg-gold: #e8c15a;
+  --jrpg-gold-dim: #9a7b2e;
+  --jrpg-ink: #eef1ff;
+  --jrpg-ink-dim: #aab3e6;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--jrpg-ink);
+  background:
+    radial-gradient(1100px 480px at 50% -8%, rgba(96, 116, 224, 0.25), transparent 60%),
+    linear-gradient(180deg, var(--jrpg-bg), var(--jrpg-bg-2) 55%, var(--jrpg-bg));
+  background-attachment: fixed;
+}
+
+/* Pixel display font — used for headings, stat codes, values, class + tier text.
+ * Body copy stays in a readable system font for legibility (NFR-007). */
+.font-pixel {
+  font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  letter-spacing: 0.02em;
+}

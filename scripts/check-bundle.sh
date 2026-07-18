@@ -23,4 +23,13 @@ if grep -rIEn 'gh[posur]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}' dist; th
   exit 1
 fi
 
-echo "Bundle OK: no source maps, no token patterns."
+# The dev-only mock data service must be tree-shaken out of production. These strings
+# exist ONLY in the dev mock module / scenario picker; if any appears in dist/, the mock
+# (and its fake data) leaked into the shipped bundle. (We match mock CONTENT, not the bare
+# `@mock:` prefix — prod code legitimately references that prefix to *exclude* mock keys.)
+if grep -rIEn 'fake result types|dignified Level 1|Preview a result' dist; then
+  echo "error: dev mock data/UI leaked into the production bundle." >&2
+  exit 1
+fi
+
+echo "Bundle OK: no source maps, no token patterns, no dev mocks."

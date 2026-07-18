@@ -1,63 +1,141 @@
-// FE-10 — composes the full character sheet (FR-031): avatar + login, class, level,
-// overall rank, and the six ability cards with their tiers. This is a pure presenter
-// — it displays backend fields and does ZERO derivation (ADR-0011); the only logic is
-// the rank-theme lookup (presentation). The avatar is extracted & hardened in FE-11.
+// FE-10 — the character sheet (FR-031), styled as a royal heraldic proclamation:
+// a near-black heraldic ground, draped banners flanking a gold-signet portrait, and
+// six slanted pennant stat panels. Pure presenter — displays backend fields with ZERO
+// derivation (ADR-0011); the only logic is the rank-theme lookup and the presentation-
+// derived Beyond Measure / Eternal Streak badges (FR-017, FR-019).
+//
+// Each pennant is a toggle button: clicking it expands the tier range bar (FR-030) that
+// shows the real GitHub numbers behind each tier. Every colour, gradient, clip-path,
+// transform and glow lives in heraldry.css as a class (no inline style, SEC-018); a
+// pennant's gilded shine is keyed to its stat's tier via the rank-theme variables.
 
+import { useState } from 'react'
 import type { CharacterSheet as CharacterSheetModel } from '../../api/model'
-import { AbilityScoreCard } from './AbilityScoreCard'
 import { Avatar } from './Avatar'
-import { ClassBadge } from './ClassBadge'
+import './heraldry.css'
 import { rankTier } from './rankTheme'
+import { TierRangeBar } from './TierRangeBar'
 
 interface CharacterSheetProps {
   sheet: CharacterSheetModel
 }
 
 export function CharacterSheet({ sheet }: CharacterSheetProps) {
+  const [openAbility, setOpenAbility] = useState<string | null>(null)
   const overall = rankTier(sheet.overallRank)
   const uncalibrated = sheet.calibrationVersion.includes('uncalibrated')
-  // Presentation-derived (not derivation): flag a sheet whose owner is so active that
-  // GitHub couldn't measure some stats (FR-017). A badge of honour, not an error.
   const beyondMeasure = sheet.abilities.some((ability) => ability.unmeasurable === true)
+  const eternalStreak = sheet.abilities.some((ability) => ability.eternal === true)
 
   return (
-    <section
-      aria-label={`Character sheet for ${sheet.login}`}
-      className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm"
-    >
-      <header className="flex items-center gap-4">
-        <Avatar avatarUrl={sheet.avatarUrl} login={sheet.login} />
-        <div className="flex flex-col items-start gap-1">
-          <h2 className="text-2xl font-bold text-slate-900">{sheet.login}</h2>
-          <div className="flex items-center gap-2">
-            <ClassBadge characterClass={sheet.class} />
-            <span className="text-sm text-slate-600">Level {sheet.level}</span>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded px-2 py-0.5 text-xs font-semibold rank-badge ${overall.className}`}>
-              {overall.name}
+    <section className="hrl" aria-label={`Character sheet for ${sheet.login}`}>
+      <div className="hrl__fleur" aria-hidden="true" />
+
+      <header className="hrl__header">
+        <div className="hrl__drape hrl__drape--left" aria-hidden="true" />
+        <div className="hrl__drape hrl__drape--right" aria-hidden="true" />
+
+        <div className="hrl__portrait">
+          <div className="hrl__portrait-ring" aria-hidden="true" />
+          <Avatar avatarUrl={sheet.avatarUrl} login={sheet.login} />
+        </div>
+
+        <div className="hrl__marquee">
+          <h2 className="hrl__login">
+            <span className="hrl__at" aria-hidden="true">@</span>
+            {sheet.login}
+          </h2>
+          <p className="hrl__subline">
+            <span className="hrl__class">{sheet.class}</span>
+            <span className="hrl__sep" aria-hidden="true">&#10022;</span>
+            <span className="hrl__level" aria-label={`Level ${sheet.level}`}>
+              Level <span className="hrl__level-num">{sheet.level}</span>
             </span>
-            {beyondMeasure && (
-              <span
-                className="rounded px-2 py-0.5 text-xs font-semibold beyond-measure"
-                title="So active that GitHub couldn't fully measure this profile"
-              >
-                ⚡ Beyond Measure
-              </span>
-            )}
-          </div>
+          </p>
+          {(beyondMeasure || eternalStreak) && (
+            <div className="hrl__badges">
+              {beyondMeasure && (
+                <span
+                  className="hrl__badge"
+                  title="So active that GitHub could not fully measure this profile"
+                >
+                  Beyond Measure
+                </span>
+              )}
+              {eternalStreak && (
+                <span
+                  className="hrl__badge"
+                  title="A contribution streak that runs past GitHub's one-year measurement window"
+                >
+                  Eternal Streak
+                </span>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className={`hrl__rank ${overall.className}`}>
+          <span className="hrl__rank-crest" aria-hidden="true">&#10022;</span>
+          <span className="hrl__rank-label">Rank</span>
+          <span className="hrl__rank-value">{sheet.overallRank}</span>
+          <span className="hrl__rank-name">{overall.name}</span>
         </div>
       </header>
 
-      <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {sheet.abilities.map((ability) => (
-          <li key={ability.ability}>
-            <AbilityScoreCard ability={ability} />
-          </li>
-        ))}
+      <ul className="hrl__stats">
+        {sheet.abilities.map((ability) => {
+          const tier = rankTier(ability.tierIndex)
+          const open = openAbility === ability.ability
+          const barId = `range-${ability.ability}`
+          // Unmeasurable stats carry a safe Common sentinel tier; show them as their own
+          // beyond-measure look and label (FR-017), never as the Common sentinel.
+          const beyond = ability.unmeasurable === true
+          const cardClass = beyond ? 'rank-tier beyond-measure-card' : tier.className
+          const tierName = beyond ? 'Infinite' : tier.name
+          return (
+            <li key={ability.ability} className={`hrl__panel ${cardClass}${open ? ' is-open' : ''}`}>
+              <div className="hrl__panel-skew">
+                <span className="hrl__crest" aria-hidden="true">&#10022;</span>
+                <button
+                  type="button"
+                  className="hrl__panel-btn"
+                  aria-expanded={open}
+                  aria-controls={barId}
+                  onClick={() => setOpenAbility((current) => (current === ability.ability ? null : ability.ability))}
+                >
+                  <span className="hrl__panel-top">
+                    <span className="hrl__code">{ability.ability}</span>
+                    <span className="hrl__tier">{tierName}</span>
+                  </span>
+
+                  <span className="hrl__value">
+                    {ability.unmeasurable ? (
+                      <span className="hrl__infinity" aria-label="beyond measure">
+                        &#8734;
+                      </span>
+                    ) : (
+                      ability.value
+                    )}
+                  </span>
+
+                  <span className="hrl__metric">{ability.drivingMetric}</span>
+
+                  {ability.eternal ? <span className="hrl__flag">Eternal</span> : null}
+                  {ability.partial ? <span className="hrl__flag hrl__flag--partial">Partial</span> : null}
+
+                  {ability.explanation ? <span className="hrl__explain">{ability.explanation}</span> : null}
+
+                  <span className="hrl__hint" aria-hidden="true">{open ? 'Hide details' : 'Show details'}</span>
+                </button>
+
+                {open ? <TierRangeBar id={barId} ability={ability} /> : null}
+              </div>
+            </li>
+          )
+        })}
       </ul>
 
-      <footer className="mt-4 text-xs text-slate-600">
+      <footer className="hrl__foot">
         {uncalibrated && <span>Scores are uncalibrated. </span>}
         <span>
           calibration {sheet.calibrationVersion} · rank {sheet.rankVersion}

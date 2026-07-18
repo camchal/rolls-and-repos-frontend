@@ -49,6 +49,14 @@ function statusToKind(status: number): ApiErrorKind {
  * for any non-200 status or transport failure — it never resolves on failure.
  */
 export async function requestCharacter(username: string): Promise<unknown> {
+  // DEV-ONLY: a `@mock:<scenario>` username is served by the local mock data service
+  // (dev preview of every result type). This whole branch — and the mock module it
+  // imports — is tree-shaken from production, where `import.meta.env.DEV` is false.
+  if (import.meta.env.DEV && username.startsWith('@mock:')) {
+    const { resolveMock } = await import('../dev/mockScenarios')
+    return resolveMock(username.slice('@mock:'.length))
+  }
+
   const url = `${API_BASE_URL}/api/character/${encodeURIComponent(username)}`
 
   let response: Response

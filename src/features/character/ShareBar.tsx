@@ -28,12 +28,12 @@ export function ShareBar({ url }: ShareBarProps) {
         type="text"
         readOnly
         value={url}
-        className="flex-1 rounded border border-slate-500 px-2 py-1 text-sm text-slate-700"
+        className="flex-1 rounded border border-amber-500/40 bg-slate-900/70 px-2 py-1 text-sm text-slate-200"
       />
       <button
         type="button"
         onClick={copy}
-        className="rounded bg-slate-700 px-3 py-1 text-sm font-medium text-white"
+        className="jrpg-class rounded px-3 py-1 text-sm font-semibold"
       >
         {copied ? 'Copied!' : 'Copy link'}
       </button>

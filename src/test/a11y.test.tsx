@@ -33,6 +33,13 @@ describe('accessibility (FE-14, NFR-007)', () => {
     await expectNoViolations(container)
   })
 
+  it('the "how scores work" view has no axe violations', async () => {
+    window.history.replaceState(null, '', '/?view=about')
+    const { container } = renderWithClient(<App />)
+    await screen.findByRole('heading', { name: /how scores work/i })
+    await expectNoViolations(container)
+  })
+
   it('the shared read-only view has no axe violations', async () => {
     window.history.replaceState(null, '', '/?u=octocat&view=share')
     const { container } = renderWithClient(<App />)

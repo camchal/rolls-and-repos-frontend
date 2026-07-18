@@ -18,6 +18,13 @@ export interface AbilityScore {
   /** Measured from a subset of its metrics (FR-018): CON from account age alone. Still a
    *  real value, annotated as partial. */
   partial?: boolean
+  /** Streak filled the 12-month window so its true length is unmeasurable (FR-019): CON
+   *  takes it at max and is shown as an eternal streak. */
+  eternal?: boolean
+  /** Raw metric value at the lower bound of each rank tier (FR-030): the real GitHub
+   *  numbers behind each tier band, for the click-to-expand range bar. Present only for
+   *  single-metric abilities; absent for CON (a blend) and unmeasurable abilities. */
+  tierValueThresholds?: number[]
 }
 
 export interface CharacterSheet {

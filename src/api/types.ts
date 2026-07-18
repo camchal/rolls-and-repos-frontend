@@ -36,6 +36,9 @@ export interface components {
             unmeasurable: boolean;
             /** @default false */
             partial: boolean;
+            /** @default false */
+            eternal: boolean;
+            tierValueThresholds?: null | (number | string)[];
         };
         CharacterSheetDto: {
             /** Format: int64 */

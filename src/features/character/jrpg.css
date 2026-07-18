@@ -1,0 +1,301 @@
+/* 16-bit JRPG "status screen" theme (task/ui-overhaul).
+ *
+ * All presentation lives in classes — no inline style (SEC-018) — so the strict CSP
+ * (`style-src 'self'`) holds. Tier colour comes from --rank-accent / --rank-glow
+ * (rankTheme.css); this file owns the STRUCTURE and EFFECTS. Every animation is gated
+ * behind `prefers-reduced-motion: no-preference` (NFR-007). */
+
+/* ---- Page chrome -------------------------------------------------------- */
+.jrpg-title {
+  color: var(--jrpg-gold);
+  text-shadow: 0 3px 0 #000, 0 0 16px rgba(232, 193, 90, 0.45);
+}
+.jrpg-subtitle {
+  color: var(--jrpg-ink-dim);
+}
+
+/* ---- STATUS-screen window ---------------------------------------------- */
+.jrpg-window {
+  position: relative;
+  background: linear-gradient(180deg, var(--jrpg-panel), var(--jrpg-panel-2));
+  border: 3px solid var(--jrpg-gold);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow:
+    0 0 0 2px var(--jrpg-bg),
+    0 0 0 4px var(--jrpg-gold-dim),
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    inset 0 0 30px rgba(0, 0, 0, 0.45);
+}
+
+.jrpg-sheet__head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+.jrpg-portrait {
+  flex: none;
+  padding: 4px;
+  border: 3px solid var(--jrpg-gold);
+  border-radius: 10px;
+  background: var(--jrpg-bg);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+}
+.jrpg-name {
+  margin: 0;
+  font-size: 1.6rem;
+  color: var(--jrpg-gold);
+  text-shadow: 0 2px 0 #000, 0 0 12px rgba(232, 193, 90, 0.4);
+  word-break: break-word;
+}
+.jrpg-sheet__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+.jrpg-lv {
+  color: var(--jrpg-ink);
+  background: var(--jrpg-bg);
+  border: 2px solid var(--jrpg-gold-dim);
+  border-radius: 6px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.95rem;
+}
+.jrpg-lv b {
+  color: var(--jrpg-gold);
+}
+.jrpg-badges {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.55rem;
+  flex-wrap: wrap;
+}
+.jrpg-foot {
+  margin-top: 1.1rem;
+  font-size: 0.72rem;
+  color: var(--jrpg-ink-dim);
+}
+
+/* ---- Class banner ------------------------------------------------------ */
+.jrpg-class {
+  display: inline-block;
+  font-size: 0.95rem;
+  color: #1a1206;
+  background: linear-gradient(180deg, #f4d67a, var(--jrpg-gold), var(--jrpg-gold-dim));
+  border: 1px solid #6b5417;
+  border-radius: 4px;
+  padding: 0.15rem 0.7rem;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- Recent-username chip ---------------------------------------------- */
+.jrpg-chip {
+  font-size: 0.8rem;
+  color: var(--jrpg-ink);
+  background: linear-gradient(180deg, #232c5c, #161d44);
+  border: 1px solid var(--jrpg-gold-dim);
+  border-radius: 4px;
+  padding: 0.1rem 0.55rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+.jrpg-chip:hover {
+  border-color: var(--jrpg-gold);
+  box-shadow: 0 0 10px rgba(232, 193, 90, 0.4);
+  transform: translateY(-1px);
+}
+
+/* ---- Tier gem badge ---------------------------------------------------- */
+.jrpg-gem {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--rank-accent);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 4px;
+  padding: 0.15rem 0.5rem;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 10px var(--rank-glow), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ---- Ability card grid ------------------------------------------------- */
+.jrpg-grid {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.1rem;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .jrpg-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (min-width: 1024px) {
+  .jrpg-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- Ability card ------------------------------------------------------ */
+.jrpg-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  height: 100%;
+  padding: 0.8rem;
+  background: linear-gradient(180deg, #1c2452, #10163a);
+  border: 2px solid var(--rank-accent);
+  border-radius: 8px;
+  box-shadow: 0 0 14px -2px var(--rank-glow), inset 0 0 18px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.jrpg-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), 0 0 26px -2px var(--rank-glow), inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+.jrpg-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.jrpg-card__code {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.12em;
+  color: var(--jrpg-ink-dim);
+}
+.jrpg-card__value {
+  font-size: 2.1rem;
+  line-height: 1;
+  color: var(--jrpg-ink);
+  text-shadow: 0 2px 0 #000, 0 0 14px var(--rank-glow);
+}
+.jrpg-card__explain {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--jrpg-ink-dim);
+}
+.jrpg-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+.jrpg-card__metric {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--jrpg-ink-dim);
+  opacity: 0.85;
+}
+
+/* Segmented HP-style meter (value / 20). No inline style: the component lights up the
+ * first N of 20 fixed segments, so widths are never computed on the element. */
+.jrpg-meter {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+}
+.jrpg-seg {
+  flex: 1;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+}
+.jrpg-seg--on {
+  background: var(--rank-accent);
+  box-shadow: 0 0 6px var(--rank-glow);
+}
+
+/* A middle fill for the About page spread bars (typical dev to strong dev). */
+.jrpg-seg--mid {
+  background: rgba(232, 193, 90, 0.32);
+}
+
+/* About page bars sit outside a tier context, so give them a gold accent. */
+.about-spread {
+  --rank-accent: #e8c15a;
+  --rank-glow: rgba(232, 193, 90, 0.6);
+}
+
+/* Partial ribbon (CON derived from age alone, FR-018) */
+.jrpg-ribbon {
+  position: absolute;
+  top: 0.55rem;
+  right: -2rem;
+  transform: rotate(45deg);
+  padding: 0.1rem 2.2rem;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #1a1206;
+  background: var(--jrpg-gold-dim);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Beyond-measure (unmeasurable, FR-017) — a cosmic frame */
+.jrpg-card--unmeasurable {
+  background: linear-gradient(180deg, #3b1a63, #1a1140);
+  border-color: #a855f7;
+}
+.jrpg-card--unmeasurable .jrpg-card__value {
+  color: #f0abfc;
+  text-shadow: 0 0 18px #a855f7;
+}
+
+/* ---- Effects (reduced-motion aware) ------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  .jrpg-card--legendary,
+  .jrpg-card--mythic {
+    animation: jrpgPulse 2.6s ease-in-out infinite;
+  }
+  @keyframes jrpgPulse {
+    0%,
+    100% {
+      box-shadow: 0 0 14px -2px var(--rank-glow), inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 28px 0 var(--rank-glow), inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+  }
+  .jrpg-card--unmeasurable {
+    animation: jrpgCosmic 3s ease-in-out infinite;
+  }
+  @keyframes jrpgCosmic {
+    0%,
+    100% {
+      box-shadow: 0 0 16px -2px #a855f7, inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+    50% {
+      box-shadow: 0 0 32px 2px #d946ef, inset 0 0 18px rgba(0, 0, 0, 0.5);
+    }
+  }
+  .jrpg-gem::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.55) 50%, transparent 70%);
+    transform: translateX(-120%);
+    animation: jrpgShimmer 3.4s ease-in-out infinite;
+  }
+  @keyframes jrpgShimmer {
+    0%,
+    55% {
+      transform: translateX(-120%);
+    }
+    100% {
+      transform: translateX(120%);
+    }
+  }
+}

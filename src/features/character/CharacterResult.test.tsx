@@ -41,7 +41,7 @@ describe('CharacterResult states (FE-15)', () => {
     fetchMock.mockResolvedValue(jsonResponse({ ...sampleSheet, level: 1 }))
     renderWithClient(<CharacterResult username="newbie" />)
     await screen.findByRole('region', { name: /character sheet for octocat/i })
-    expect(screen.getByText(/^level 1$/i)).toBeInTheDocument()
+    expect(screen.getByLabelText(/^level 1$/i)).toBeInTheDocument()
   })
 
   it('shows a friendly retry message on 503 (FR-040)', async () => {

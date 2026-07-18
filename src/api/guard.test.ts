@@ -73,11 +73,11 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
       ...validDto,
       abilities: [
         { ability: 'WIS', value: 3, drivingMetric: 'Engagement', explanation: 'beyond measure', tierIndex: 0, unmeasurable: true },
-        { ability: 'CON', value: 18, drivingMetric: 'AccountAgeDays', explanation: 'age alone', tierIndex: 4, partial: true },
+        { ability: 'CON', value: 18, drivingMetric: 'AccountAgeDays', explanation: 'eternal', tierIndex: 4, eternal: true },
       ],
     })
-    expect(sheet.abilities[0]).toMatchObject({ unmeasurable: true, partial: false })
-    expect(sheet.abilities[1]).toMatchObject({ unmeasurable: false, partial: true })
+    expect(sheet.abilities[0]).toMatchObject({ unmeasurable: true, partial: false, eternal: false })
+    expect(sheet.abilities[1]).toMatchObject({ unmeasurable: false, partial: false, eternal: true })
   })
 
   it('rejects a non-boolean unmeasurable flag (SEC-021)', () => {
@@ -95,6 +95,33 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
     ).toThrow(ApiError)
     expect(() =>
       parseCharacterSheet({ ...validDto, abilities: [null] }),
+    ).toThrow(ApiError)
+  })
+
+  it('coerces the optional tierValueThresholds array, absent ⇒ undefined (FR-030)', () => {
+    const sheet = parseCharacterSheet({
+      ...validDto,
+      abilities: [
+        { ability: 'STR', value: 12, drivingMetric: 'Contributions', explanation: 'x', tierIndex: 2, tierValueThresholds: [0, '100', 260, 600, 1900, '10500'] },
+        { ability: 'CON', value: 14, drivingMetric: 'AccountAgeDays', explanation: 'x', tierIndex: 3 },
+      ],
+    })
+    expect(sheet.abilities[0]?.tierValueThresholds).toEqual([0, 100, 260, 600, 1900, 10500])
+    expect(sheet.abilities[1]?.tierValueThresholds).toBeUndefined()
+  })
+
+  it('rejects a malformed tierValueThresholds: non-array or non-integer element (SEC-021)', () => {
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'STR', value: 12, drivingMetric: 'C', explanation: 'x', tierIndex: 2, tierValueThresholds: 'nope' }],
+      }),
+    ).toThrow(ApiError)
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'STR', value: 12, drivingMetric: 'C', explanation: 'x', tierIndex: 2, tierValueThresholds: [0, 1.5] }],
+      }),
     ).toThrow(ApiError)
   })
 })

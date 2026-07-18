@@ -1,6 +1,6 @@
 // WCAG AA contrast is verified numerically here because jsdom has no layout engine
 // and cannot compute rendered colours (so axe's color-contrast rule is disabled in
-// the a11y test). The tier accent hexes MUST match --rank-accent in rankTheme.css.
+// the a11y test). These hexes MUST match the dark JRPG theme (rankTheme.css / index.css).
 
 function relativeLuminance(hex: string): number {
   const n = parseInt(hex.replace('#', ''), 16)
@@ -18,23 +18,34 @@ function contrastRatio(a: string, b: string): number {
 }
 
 const WHITE = '#ffffff'
-// tierIndex 0..5 → --rank-accent from rankTheme.css
-const TIER_ACCENTS = ['#475569', '#15803d', '#1d4ed8', '#7e22ce', '#b45309', '#b91c1c']
+// tierIndex 0..5 → --rank-accent from rankTheme.css (gem backgrounds, white text)
+const TIER_ACCENTS = ['#475569', '#0f766e', '#4338ca', '#9333ea', '#b45309', '#be123c']
+
+// Dark JRPG palette (index.css)
+const PANEL = '#1b2350' // window / card background
+const GOLD = '#e8c15a' // class banner + trim
+const INK = '#eef1ff' // body ink
+const INK_DIM = '#aab3e6' // secondary ink
+const CLASS_INK = '#1a1206' // dark text on the gold class banner
 
 describe('WCAG AA contrast (FE-14, FR-054)', () => {
-  it('white badge text clears 4.5:1 on every tier accent', () => {
+  it('white gem text clears 4.5:1 on every tier accent', () => {
     for (const accent of TIER_ACCENTS) {
       expect(contrastRatio(WHITE, accent)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('body text colours clear 4.5:1 on white (slate-500/600/700)', () => {
-    for (const text of ['#64748b', '#475569', '#334155']) {
-      expect(contrastRatio(text, WHITE)).toBeGreaterThanOrEqual(4.5)
+  it('body ink and secondary ink clear 4.5:1 on the dark panel', () => {
+    for (const ink of [INK, INK_DIM]) {
+      expect(contrastRatio(ink, PANEL)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('input borders clear the 3:1 non-text contrast bar (slate-500)', () => {
-    expect(contrastRatio('#64748b', WHITE)).toBeGreaterThanOrEqual(3)
+  it('class-banner text clears 4.5:1 on gold', () => {
+    expect(contrastRatio(CLASS_INK, GOLD)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('gold heading text clears 4.5:1 on the dark background', () => {
+    expect(contrastRatio(GOLD, '#0a0f24')).toBeGreaterThanOrEqual(4.5)
   })
 })

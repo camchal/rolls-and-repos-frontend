@@ -3,7 +3,12 @@
  * ALL tier colour lives here as CSS classes / custom properties — never as an inline
  * style attribute — so the production CSP can stay `style-src 'self'` without
  * 'unsafe-inline'. Changing the entire rank look is a one-file edit here (FR-057).
- * The accent shades are 700-level so white badge text clears WCAG AA (FE-14). */
+ *
+ * Two variables per tier:
+ *   --rank-accent : the solid tier colour. 700-level so WHITE badge text clears WCAG
+ *                   AA on it (FE-14); this is the value contrast.test.ts pins.
+ *   --rank-glow   : a brighter companion for glows/box-shadows on the dark theme
+ *                   (non-text, no contrast requirement). */
 
 .rank-tier {
   border-color: var(--rank-accent);
@@ -14,21 +19,20 @@
   color: #ffffff;
 }
 
-.rank-tier-0 { --rank-accent: #475569; } /* Common    — slate  */
-.rank-tier-1 { --rank-accent: #15803d; } /* Uncommon  — green  */
-.rank-tier-2 { --rank-accent: #1d4ed8; } /* Rare      — blue   */
-.rank-tier-3 { --rank-accent: #7e22ce; } /* Epic      — purple */
-.rank-tier-4 { --rank-accent: #b45309; } /* Legendary — amber  */
-.rank-tier-5 { --rank-accent: #b91c1c; } /* Mythic    — red    */
+.rank-tier-0 { --rank-accent: #475569; --rank-glow: #94a3b8; } /* Common    — slate  */
+.rank-tier-1 { --rank-accent: #0f766e; --rank-glow: #2dd4bf; } /* Uncommon  — teal   */
+.rank-tier-2 { --rank-accent: #4338ca; --rank-glow: #818cf8; } /* Rare      — indigo */
+.rank-tier-3 { --rank-accent: #9333ea; --rank-glow: #d8b4fe; } /* Epic      — violet */
+.rank-tier-4 { --rank-accent: #b45309; --rank-glow: #fbbf24; } /* Legendary — amber  */
+.rank-tier-5 { --rank-accent: #be123c; --rank-glow: #fb7185; } /* Mythic    — rose   */
 
 /* "Beyond measure" (FR-017): a stat GitHub couldn't count for a hyper-active account.
- * A distinct cosmic gradient rather than a rank tier — both stops are dark enough that
- * white text clears WCAG AA (≥7:1). Class-only, never inline, so the CSP holds. */
+ * A distinct cosmic gradient; both stops are dark enough that white text clears AA. */
 .beyond-measure {
   background-image: linear-gradient(135deg, #4c1d95, #9d174d);
   color: #ffffff;
 }
 
-.beyond-measure-card {
-  border-color: #6d28d9; /* violet-700 */
-}
+/* Beyond measure (FR-017): off the six-tier scale entirely, so a distinct cosmic fuchsia
+ * that is none of the tier hues. */
+.beyond-measure-card { --rank-accent: #a21caf; --rank-glow: #e879f9; }

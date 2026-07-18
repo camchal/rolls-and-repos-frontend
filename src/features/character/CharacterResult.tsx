@@ -31,14 +31,14 @@ export function CharacterResult({ username }: CharacterResultProps) {
   if (!username) return null
   if (isPending) {
     return (
-      <p role="status" className="text-slate-600">
+      <p role="status" className="font-pixel text-slate-300">
         Rolling the dice for {username}…
       </p>
     )
   }
   if (isError) {
     return (
-      <p role="alert" className="text-slate-700">
+      <p role="alert" className="text-slate-200">
         {messageForError(error)}
       </p>
     )

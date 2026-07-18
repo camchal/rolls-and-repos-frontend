@@ -269,7 +269,7 @@
   z-index: 2;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
-  gap: clamp(1rem, 2.4vw, 1.75rem);
+  gap: clamp(1.1rem, 2.4vw, 1.6rem) clamp(1.9rem, 4.5vw, 2.6rem);
   margin: clamp(1.75rem, 5vw, 3rem) 0 0;
   padding: 0 0.5rem;
   list-style: none;
@@ -331,6 +331,28 @@
     0 0 18px -1px var(--rank-glow),
     0 14px 30px -12px rgba(0, 0, 0, 0.85),
     inset 0 0 22px -6px var(--rank-accent);
+}
+
+/* Collapsed pennants show only the identity (code, tier, value); the metric, flags and
+ * explanation appear on expand, so collapsed cards stay a uniform height and the slanted
+ * shapes never overlap a neighbour. */
+.hrl__panel:not(.is-open) .hrl__metric,
+.hrl__panel:not(.is-open) .hrl__flag,
+.hrl__panel:not(.is-open) .hrl__explain {
+  display: none;
+}
+
+/* An expanded pennant unfurls into an upright, full-width panel (drops the slant), so the
+ * long details read cleanly and the slant cannot push past the frame or a neighbour. */
+.hrl__panel.is-open .hrl__panel-skew,
+.hrl__panel.is-open:hover .hrl__panel-skew,
+.hrl__panel.is-open:focus-within .hrl__panel-skew {
+  transform: none;
+}
+
+.hrl__panel.is-open .hrl__panel-btn,
+.hrl__panel.is-open .hrl__crest {
+  transform: none;
 }
 
 /* The clickable pennant face: a reset button carrying the counter-skew so text stays
@@ -527,7 +549,6 @@
 
 /* --- Tier range bar (click-to-expand, FR-030) ----------------------------- */
 .hrl__range {
-  transform: skewX(11deg);
   margin-top: 0.95rem;
   padding-top: 0.85rem;
   border-top: 1px solid rgba(212, 175, 55, 0.28);

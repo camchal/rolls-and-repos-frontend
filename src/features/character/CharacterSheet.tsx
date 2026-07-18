@@ -120,7 +120,7 @@ export function CharacterSheet({ sheet }: CharacterSheetProps) {
 
                   {ability.explanation ? <span className="hrl__explain">{ability.explanation}</span> : null}
 
-                  <span className="hrl__hint" aria-hidden="true">{open ? 'Hide range' : 'Show range'}</span>
+                  <span className="hrl__hint" aria-hidden="true">{open ? 'Hide details' : 'Show details'}</span>
                 </button>
 
                 {open ? <TierRangeBar id={barId} ability={ability} /> : null}

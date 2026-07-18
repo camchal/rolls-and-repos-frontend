@@ -158,11 +158,11 @@
 
 .hrl__login {
   margin: 0;
-  font-size: clamp(1.3rem, 3.2vw, 2.3rem);
-  overflow-wrap: anywhere;
+  font-size: clamp(1.2rem, 2.6vw, 2rem);
+  overflow-wrap: break-word;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1;
+  letter-spacing: 0.02em;
+  line-height: 1.05;
   text-transform: uppercase;
   background: linear-gradient(180deg, var(--hrl-gold-bright) 8%, var(--hrl-gold) 48%, var(--hrl-gold-deep) 100%);
   -webkit-background-clip: text;

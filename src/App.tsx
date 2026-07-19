@@ -15,13 +15,22 @@ export default function App() {
     <div className="min-h-screen">
       <main className="mx-auto max-w-3xl p-6">
         <header className="mb-6 text-center">
-          <h1 className="jrpg-title font-pixel text-4xl">Rolls &amp; Repos</h1>
-          <p className="jrpg-subtitle mt-1 text-sm">A GitHub profile, rolled as a D&amp;D character.</p>
+          <div className="chrome-masthead">
+            <span className="chrome-mark" aria-hidden="true">
+              ✷
+            </span>
+            <div>
+              <h1 className="chrome-title">
+                Rolls <span className="amp">&amp;</span> Repos
+              </h1>
+              <p className="chrome-subtitle">A GitHub profile, rolled as a D&amp;D character</p>
+            </div>
+          </div>
           {!isAbout && (
-            <div className="mt-2 flex justify-center gap-4 text-xs">
+            <div className="mt-3 flex justify-center gap-4 text-xs">
               <button
                 type="button"
-                className="text-slate-400 underline hover:text-slate-200"
+                className="chrome-link"
                 onClick={() => setQuery({ view: 'about' })}
               >
                 How scores work

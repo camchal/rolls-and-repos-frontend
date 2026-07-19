@@ -1,0 +1,173 @@
+/* Page chrome — the "outside UI" that wraps the Royal Heraldry sheet: masthead, the
+ * username search, recent chips and the share bar. Arcane Sigil direction (chosen from
+ * the chrome gallery): near-black heraldic ground, platinum + serif, a glowing rune mark
+ * and ambient indigo/violet drawn from the Arcane tier palette (rankTheme.css).
+ *
+ * All presentation is class-based (no inline style) so the strict CSP stays
+ * style-src 'self' (SEC-018); motion is gated behind prefers-reduced-motion (NFR-007).
+ * Tokens (--hrl-*, --arc-*, --hrl-serif) are defined in index.css :root. */
+
+/* --- Masthead ------------------------------------------------------------- */
+.chrome-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+}
+
+/* A glowing arcane rune: a spinning conic ring (masked hollow) with the sigil glyph
+ * resting still in the near-black centre. */
+.chrome-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  font-family: var(--hrl-serif);
+  font-size: 1.4rem;
+  color: var(--hrl-gold-bright);
+  text-shadow: 0 0 8px var(--arc-glow);
+}
+
+.chrome-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, var(--arc-accent), var(--arc-glow), var(--arc-violet), var(--arc-glow), var(--arc-accent));
+  box-shadow: 0 0 16px -3px var(--arc-glow);
+  mask: radial-gradient(closest-side, transparent 60%, #000 63%);
+  -webkit-mask: radial-gradient(closest-side, transparent 60%, #000 63%);
+}
+
+.chrome-title {
+  margin: 0;
+  font-family: var(--hrl-serif);
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--hrl-gold-bright);
+  text-shadow: 0 0 14px var(--arc-glow);
+}
+
+.chrome-title .amp {
+  color: var(--arc-glow);
+  font-style: italic;
+  font-weight: 500;
+}
+
+.chrome-subtitle {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.72);
+}
+
+.chrome-link {
+  color: var(--arc-glow);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.chrome-link:hover {
+  color: var(--hrl-gold-bright);
+}
+
+/* --- Body copy (prompt + transient status) -------------------------------- */
+.chrome-prompt {
+  font-family: var(--hrl-serif);
+  color: rgba(243, 233, 210, 0.85);
+}
+
+/* --- Search: input + roll button ------------------------------------------ */
+.chrome-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(243, 233, 210, 0.62);
+}
+
+.chrome-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.65rem 0.9rem;
+  font-family: var(--hrl-serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  color: var(--hrl-ink);
+  background: rgba(20, 18, 40, 0.7);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+  border-radius: 3px;
+}
+
+.chrome-input::placeholder {
+  color: rgba(243, 233, 210, 0.4);
+}
+
+.chrome-input:focus {
+  outline: none;
+  border-color: var(--arc-glow);
+  box-shadow: 0 0 12px -2px var(--arc-glow);
+}
+
+.chrome-button {
+  flex: 0 0 auto;
+  padding: 0.65rem 1.25rem;
+  font-family: var(--hrl-serif);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--hrl-gold-bright);
+  background: linear-gradient(180deg, var(--arc-accent), #312e81);
+  border: 1px solid var(--arc-glow);
+  border-radius: 3px;
+  box-shadow: 0 0 14px -4px var(--arc-glow);
+  cursor: pointer;
+}
+
+.chrome-button:hover:not(:disabled) {
+  box-shadow: 0 0 18px -2px var(--arc-glow);
+}
+
+.chrome-button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* --- Recent-username chips ------------------------------------------------- */
+.chrome-chip {
+  padding: 0.22rem 0.7rem;
+  font-family: var(--hrl-serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.02em;
+  color: var(--hrl-ink);
+  background: rgba(20, 18, 40, 0.6);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-radius: 3px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.chrome-chip:hover {
+  border-color: var(--arc-glow);
+  box-shadow: 0 0 10px -2px var(--arc-glow);
+  transform: translateY(-1px);
+}
+
+/* --- Motion (opt-in only) ------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .chrome-mark::before {
+    animation: chrome-sigil-spin 12s linear infinite;
+  }
+
+  @keyframes chrome-sigil-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

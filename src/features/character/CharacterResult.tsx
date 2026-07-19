@@ -31,7 +31,7 @@ export function CharacterResult({ username }: CharacterResultProps) {
   if (!username) return null
   if (isPending) {
     return (
-      <p role="status" className="font-pixel text-slate-300">
+      <p role="status" className="chrome-prompt">
         Rolling the dice for {username}…
       </p>
     )

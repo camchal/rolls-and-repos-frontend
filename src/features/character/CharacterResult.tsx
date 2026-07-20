@@ -1,5 +1,5 @@
 // Maps the useCharacter query states to UI (FR-002/003/040). Shared by both pages.
-// Error copy is our own friendly text keyed on the outcome — we never render the
+// Error copy is our own friendly text keyed on the outcome - we never render the
 // backend's ProblemDetails body (SEC-021); JSX escapes everything regardless.
 
 import { ApiError } from '../../api/client'
@@ -9,7 +9,7 @@ import { CharacterSheet } from './CharacterSheet'
 function messageForError(error: ApiError | null): string {
   switch (error?.kind) {
     case 'not_found':
-      return "We couldn't find a GitHub user by that name — check the spelling and try again."
+      return "We couldn't find a GitHub user by that name - check the spelling and try again."
     case 'unavailable':
       return 'GitHub is unavailable right now. Please try again in a moment.'
     case 'invalid':

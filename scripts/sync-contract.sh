@@ -20,4 +20,4 @@ fi
 cp "$SRC" contract/openapi.v1.json
 echo "Vendored contract updated from: $SRC"
 npm run gen:types
-echo "Regenerated src/api/types.ts — review & commit the diff."
+echo "Regenerated src/api/types.ts - review & commit the diff."

@@ -1,4 +1,4 @@
-// FE-12 — the shareable, read-only view (FR-032, NFR-009). No form, no auth; it just
+// FE-12 - the shareable, read-only view (FR-032, NFR-009). No form, no auth; it just
 // renders the character for the username carried in the URL, with a way back home.
 
 import { setQuery } from '../app/url'

@@ -12,7 +12,7 @@ describe('HomePage (FE-12)', () => {
   beforeEach(() => {
     vi.stubGlobal('fetch', fetchMock)
     fetchMock.mockReset()
-    clearRecentUsernames() // session recents are a module store — isolate between tests
+    clearRecentUsernames() // session recents are a module store - isolate between tests
     window.history.replaceState(null, '', '/')
   })
   afterEach(() => {

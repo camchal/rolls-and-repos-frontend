@@ -17,7 +17,7 @@
 }
 
 /* Hidden via opacity (not visibility/display) so it stays visually invisible yet
- * keyboard-reachable — tabbing in fires :focus-within and reveals it. pointer-events
+ * keyboard-reachable - tabbing in fires :focus-within and reveals it. pointer-events
  * are off until revealed so it never intercepts clicks on the UI beneath. */
 .dev-tray__panel {
   position: absolute;

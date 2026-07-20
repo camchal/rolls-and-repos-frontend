@@ -3,7 +3,7 @@
 @import './features/character/jrpg.css';
 @import './app/chrome.css';
 
-/* Self-hosted pixel display font (Pixelify Sans, OFL) — bundled under /public/fonts,
+/* Self-hosted pixel display font (Pixelify Sans, OFL) - bundled under /public/fonts,
  * so it is same-origin and the strict CSP (`font-src 'self'`) needs no change. */
 @font-face {
   font-family: 'Pixelify Sans';
@@ -21,7 +21,7 @@
 }
 
 :root {
-  /* Legacy JRPG tokens — still used by the About page + jrpg.css. */
+  /* Legacy JRPG tokens - still used by the About page + jrpg.css. */
   --jrpg-bg: #0a0f24;
   --jrpg-bg-2: #131a3a;
   --jrpg-panel: #1b2350;
@@ -31,7 +31,7 @@
   --jrpg-ink: #eef1ff;
   --jrpg-ink-dim: #aab3e6;
 
-  /* Heraldic + Arcane chrome tokens (Arcane Sigil theme) — shared with the sheet. */
+  /* Heraldic + Arcane chrome tokens (Arcane Sigil theme) - shared with the sheet. */
   --hrl-bg: #0c0b0a;
   --hrl-gold: #d4d9e0;
   --hrl-gold-bright: #f3f5f8;
@@ -60,7 +60,7 @@ body {
   background-attachment: fixed;
 }
 
-/* Pixel display font — used for headings, stat codes, values, class + tier text.
+/* Pixel display font - used for headings, stat codes, values, class + tier text.
  * Body copy stays in a readable system font for legibility (NFR-007). */
 .font-pixel {
   font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;

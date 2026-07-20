@@ -1,4 +1,4 @@
-// FE-8 — the rank-theme map: the single, sole source of rank UX (ADR-0011, FR-057).
+// FE-8 - the rank-theme map: the single, sole source of rank UX (ADR-0011, FR-057).
 //
 // The backend emits only a numeric `tierIndex` + `rankVersion` (FR-052); every tier
 // name and colour lives here. Colour is delivered via CSS classes (rankTheme.css),
@@ -12,7 +12,7 @@ export interface RankTier {
 
 /**
  * Ordered tiers; array index == tierIndex. Its length MUST equal the backend's
- * rank-threshold table count — RankThresholdTable.Default.LowerBounds.Count = 6 for
+ * rank-threshold table count - RankThresholdTable.Default.LowerBounds.Count = 6 for
  * rankVersion "v0" (FR-056). This is a cross-repo invariant: bumping the backend
  * table means bumping RANK_VERSION and this list together. rankTheme.test.ts locks
  * the length; the lowest tier stays dignified (FR-054).

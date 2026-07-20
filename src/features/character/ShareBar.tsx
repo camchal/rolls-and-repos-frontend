@@ -1,4 +1,4 @@
-// FR-032 — share the result via a copyable read-only link. No auth, no state change.
+// FR-032 - share the result via a copyable read-only link. No auth, no state change.
 
 import { useState } from 'react'
 

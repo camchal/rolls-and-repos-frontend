@@ -3,7 +3,7 @@
 // path via the `@mock:` sentinel username handed to the page's submit handler.
 //
 // Presented as a hidden corner tray: an invisible top-left hotspot reveals it on hover
-// (never shown on touch/mobile — see DevScenarioPicker.css), so it stays out of the way.
+// (never shown on touch/mobile - see DevScenarioPicker.css), so it stays out of the way.
 
 import './DevScenarioPicker.css'
 import { SCENARIOS } from './mockScenarios'
@@ -21,7 +21,7 @@ export function DevScenarioPicker({ onSelect }: DevScenarioPickerProps) {
       <div className="dev-tray__panel">
         <div className="rounded border border-dashed border-amber-400 bg-amber-50 p-3 text-sm shadow-lg">
           <label htmlFor="dev-scenario" className="mb-1 block font-semibold text-amber-800">
-            🧪 Dev preview — fake result types (never shown in production)
+            🧪 Dev preview - fake result types (never shown in production)
           </label>
           <select
             id="dev-scenario"

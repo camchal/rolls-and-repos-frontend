@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SEC-019 — audit the production bundle before it ships:
+# SEC-019 - audit the production bundle before it ships:
 #   • no source maps (don't hand out readable source),
 #   • no leaked GitHub token patterns (the frontend holds no secrets, NFR-002).
 # Run after `npm run build`. CI runs this as a gate (.github/workflows/ci.yml).
@@ -7,7 +7,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [ ! -d dist ]; then
-  echo "dist/ not found — run 'npm run build' first." >&2
+  echo "dist/ not found - run 'npm run build' first." >&2
   exit 1
 fi
 
@@ -26,7 +26,7 @@ fi
 # The dev-only mock data service must be tree-shaken out of production. These strings
 # exist ONLY in the dev mock module / scenario picker; if any appears in dist/, the mock
 # (and its fake data) leaked into the shipped bundle. (We match mock CONTENT, not the bare
-# `@mock:` prefix — prod code legitimately references that prefix to *exclude* mock keys.)
+# `@mock:` prefix - prod code legitimately references that prefix to *exclude* mock keys.)
 if grep -rIEn 'fake result types|dignified Level 1|Preview a result' dist; then
   echo "error: dev mock data/UI leaked into the production bundle." >&2
   exit 1

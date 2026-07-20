@@ -17,7 +17,7 @@ describe('SharePage (FE-12)', () => {
     vi.unstubAllGlobals()
   })
 
-  it('renders a read-only character for the shared username — no form (NFR-009)', async () => {
+  it('renders a read-only character for the shared username - no form (NFR-009)', async () => {
     fetchMock.mockResolvedValue(jsonResponse(sampleSheet))
     renderWithClient(<SharePage username="octocat" />)
 

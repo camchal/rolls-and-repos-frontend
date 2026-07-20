@@ -1,7 +1,7 @@
 // DEV-ONLY mock data service. Lets you preview every result type the app can render
 // without a backend. This module is reached ONLY behind `import.meta.env.DEV` guards
-// (see src/api/client.ts and src/pages/HomePage.tsx), so it — and all of this fake
-// data — is tree-shaken out of the production bundle. `scripts/check-bundle.sh` fails
+// (see src/api/client.ts and src/pages/HomePage.tsx), so it - and all of this fake
+// data - is tree-shaken out of the production bundle. `scripts/check-bundle.sh` fails
 // the build if the `@mock:` routing sentinel ever leaks into `dist/`.
 //
 // Each scenario returns a RAW wire body (or throws an ApiError), so it flows through
@@ -22,6 +22,8 @@ interface RawAbility {
   tierIndex: number
   unmeasurable?: boolean
   partial?: boolean
+  eternal?: boolean
+  components?: { metric: string; value: number; tierValueThresholds: number[] }[]
 }
 
 function ab(
@@ -29,13 +31,25 @@ function ab(
   value: number,
   drivingMetric: string,
   explanation: string,
-  extra?: { unmeasurable?: boolean; partial?: boolean },
+  extra?: {
+    unmeasurable?: boolean
+    partial?: boolean
+    eternal?: boolean
+    components?: { metric: string; value: number; tierValueThresholds: number[] }[]
+  },
 ): RawAbility {
   return { ability, value, drivingMetric, explanation, tierIndex: tierOf(value), ...extra }
 }
 
 let nextId = 1000
-function sheet(login: string, characterClass: string, level: number, abilities: RawAbility[], avatarUrl = OCTOCAT): unknown {
+function sheet(
+  login: string,
+  characterClass: string,
+  level: number,
+  abilities: RawAbility[],
+  bio: string | null = null,
+  avatarUrl = OCTOCAT,
+): unknown {
   // Overall rank = tier of the highest MEASURABLE ability (the class-defining one, FR-051).
   const overallRank = Math.max(...abilities.filter((a) => !a.unmeasurable).map((a) => a.tierIndex))
   return {
@@ -48,6 +62,7 @@ function sheet(login: string, characterClass: string, level: number, abilities: 
     overallRank,
     calibrationVersion: 'v0-uncalibrated',
     rankVersion: 'v0',
+    bio,
   }
 }
 
@@ -60,7 +75,7 @@ const SHEETS: Record<string, unknown> = {
     ab('INT', 15, 'StarsTop100', '1,200 stars across the top 100 starred repos.'),
     ab('WIS', 11, 'Engagement', '80 pull requests plus 140 reviews and issues in the last year.'),
     ab('CHA', 18, 'Followers', '9,000 followers.'),
-  ]),
+  ], 'Professional cat. Herder of octopodes. Open-source, always.'),
   zero: sheet('freshspawn', 'Wizard', 1, [
     ab('STR', 3, 'Contributions', '0 contributions in the last year.'),
     ab('DEX', 3, 'DistinctLanguages', '0 distinct primary languages used.'),
@@ -76,7 +91,7 @@ const SHEETS: Record<string, unknown> = {
     ab('INT', 20, 'StarsTop100', '50,000 stars across the top 100 starred repos.'),
     ab('WIS', 20, 'Engagement', '2,500 pull requests plus 2,500 reviews and issues in the last year.'),
     ab('CHA', 20, 'Followers', '25,000 followers.'),
-  ]),
+  ], 'Ascended. Contributions are less a habit than a lifestyle.'),
   fighter: sheet('committer', 'Fighter', 15, [
     ab('STR', 19, 'Contributions', '6,200 contributions in the last year.'),
     ab('DEX', 12, 'DistinctLanguages', '5 distinct primary languages used.'),
@@ -132,7 +147,21 @@ const SHEETS: Record<string, unknown> = {
     ab('INT', 17, 'StarsTop100', '20,000 stars across the top 100 starred repos.'),
     ab('WIS', 3, 'Engagement', "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account.", { unmeasurable: true }),
     ab('CHA', 18, 'Followers', '18,000 followers.'),
-  ]),
+  ], 'I make things talk over networks. curl, mostly.'),
+  eternal: sheet('streaker', 'Barbarian', 15, [
+    ab('STR', 16, 'Contributions', '3,000 contributions in the last year.'),
+    ab('DEX', 12, 'DistinctLanguages', '6 distinct primary languages used.'),
+    ab('CON', 20, 'AccountAgeDays', "A contribution streak that fills the entire year, so its true length runs past GitHub's one-year window.", {
+      eternal: true,
+      components: [
+        { metric: 'AccountAgeDays', value: 2600, tierValueThresholds: [0, 16, 106, 684, 4424, 28578] },
+        { metric: 'LongestStreakDays', value: 365, tierValueThresholds: [0, 5, 15, 47, 141, 424] },
+      ],
+    }),
+    ab('INT', 13, 'StarsTop100', '900 stars across the top 100 starred repos.'),
+    ab('WIS', 12, 'Engagement', '150 pull requests plus 200 reviews and issues in the last year.'),
+    ab('CHA', 13, 'Followers', '600 followers.'),
+  ], 'Never breaks the chain.'),
 }
 
 /** A body that intentionally fails the FE-5 shape guard (to preview the malformed path). */
@@ -146,7 +175,7 @@ export interface Scenario {
 
 export const SCENARIOS: readonly Scenario[] = [
   { key: 'typical', label: 'Typical developer (Bard)', group: 'Characters' },
-  { key: 'zero', label: 'Zero activity — dignified Level 1', group: 'Characters' },
+  { key: 'zero', label: 'Zero activity - dignified Level 1', group: 'Characters' },
   { key: 'maxed', label: 'Maxed out (all 20, Mythic)', group: 'Characters' },
   { key: 'fighter', label: 'Fighter (STR)', group: 'Characters' },
   { key: 'rogue', label: 'Rogue (DEX)', group: 'Characters' },
@@ -154,7 +183,8 @@ export const SCENARIOS: readonly Scenario[] = [
   { key: 'wizard', label: 'Wizard (INT)', group: 'Characters' },
   { key: 'cleric', label: 'Cleric (WIS)', group: 'Characters' },
   { key: 'bard', label: 'Bard (CHA)', group: 'Characters' },
-  { key: 'unmeasurable', label: 'Mega-account — ∞ / partial', group: 'Characters' },
+  { key: 'unmeasurable', label: 'Mega-account: beyond measure + partial', group: 'Characters' },
+  { key: 'eternal', label: 'Eternal streak (365-day chain)', group: 'Characters' },
   { key: 'loading', label: 'Loading (spinner)', group: 'States & errors' },
   { key: 'not-found', label: 'Not found (404)', group: 'States & errors' },
   { key: 'unavailable', label: 'GitHub unavailable (503)', group: 'States & errors' },
@@ -172,7 +202,7 @@ const fail = (kind: ApiErrorKind, message: string, status: number | null = null)
   new Promise((_, reject) => setTimeout(() => reject(new ApiError(kind, message, status)), LATENCY_MS))
 
 /**
- * Resolve a scenario key to a raw body / thrown ApiError / perpetual pending — mimicking
+ * Resolve a scenario key to a raw body / thrown ApiError / perpetual pending - mimicking
  * exactly what {@link import('../api/client').requestCharacter} returns for real data.
  */
 export function resolveMock(key: string): Promise<unknown> {
@@ -182,7 +212,7 @@ export function resolveMock(key: string): Promise<unknown> {
     case 'malformed':
       return settle(MALFORMED_BODY)
     case 'loading':
-      return new Promise<never>(() => {}) // never settles — shows the loading state
+      return new Promise<never>(() => {}) // never settles - shows the loading state
     case 'not-found':
       return fail('not_found', 'mock: no such user', 404)
     case 'unavailable':

@@ -19,7 +19,7 @@ describe('rank-theme map (FE-8, ADR-0011)', () => {
     }
   })
 
-  it('keeps the lowest tier dignified — no shaming label (FR-054)', () => {
+  it('keeps the lowest tier dignified - no shaming label (FR-054)', () => {
     expect(RANK_TIERS[0]?.name).toBe('Common')
     const shaming = /(worst|loser|trash|weak|noob|fail|bad|bottom)/i
     for (const tier of RANK_TIERS) {
@@ -29,7 +29,7 @@ describe('rank-theme map (FE-8, ADR-0011)', () => {
 
   it('delivers colour only via classes, never inline style (SEC-018)', () => {
     for (const tier of RANK_TIERS) {
-      // class tokens only — no style declaration would contain ':' or ';'
+      // class tokens only - no style declaration would contain ':' or ';'
       expect(tier.className).not.toMatch(/[:;]/)
     }
   })

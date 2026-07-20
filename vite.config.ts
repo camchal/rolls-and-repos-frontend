@@ -5,11 +5,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { headersFile, metaCsp } from './src/security/csp'
 
-// The app version — single source of truth is package.json (lockstep with the backend,
+// The app version - single source of truth is package.json (lockstep with the backend,
 // see CONTRIBUTING.md). Injected as a compile-time constant so it lands in the bundle.
 const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }).version
 
-// FE-13 — inject the strict CSP at build time only (dev needs inline for HMR):
+// FE-13 - inject the strict CSP at build time only (dev needs inline for HMR):
 //  • a <meta http-equiv> tag for the directives meta supports, and
 //  • a generated _headers file carrying the full policy incl. frame-ancestors
 //    (header-only) plus defence-in-depth headers, for the static host.

@@ -24,6 +24,12 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AbilityComponentDto: {
+            metric: string;
+            /** Format: int32 */
+            value: number | string;
+            tierValueThresholds: (number | string)[];
+        };
         AbilityScoreDto: {
             ability: string;
             /** Format: int32 */
@@ -39,6 +45,7 @@ export interface components {
             /** @default false */
             eternal: boolean;
             tierValueThresholds?: null | (number | string)[];
+            components?: null | components["schemas"]["AbilityComponentDto"][];
         };
         CharacterSheetDto: {
             /** Format: int64 */
@@ -53,6 +60,7 @@ export interface components {
             overallRank: number | string;
             calibrationVersion: string;
             rankVersion: string;
+            bio?: null | string;
         };
         ProblemDetails: {
             type?: null | string;

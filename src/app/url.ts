@@ -1,4 +1,4 @@
-// Minimal URL state — deliberately not a router dependency (security.md §7 keeps the
+// Minimal URL state - deliberately not a router dependency (security.md §7 keeps the
 // runtime dep count near-zero). We only read `?u`/`?view` and pushState on submit,
 // built on React's useSyncExternalStore + the built-in URLSearchParams.
 

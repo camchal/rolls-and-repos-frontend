@@ -2,7 +2,7 @@ import { ApiError } from './client'
 import { parseCharacterSheet } from './guard'
 
 const validDto = {
-  accountId: '583231', // arrives as a string (STJ) — must coerce
+  accountId: '583231', // arrives as a string (STJ) - must coerce
   login: 'octocat',
   avatarUrl: 'https://avatars.githubusercontent.com/u/583231',
   abilities: [
@@ -108,6 +108,45 @@ describe('parseCharacterSheet (FE-5, SEC-021)', () => {
     })
     expect(sheet.abilities[0]?.tierValueThresholds).toEqual([0, 100, 260, 600, 1900, 10500])
     expect(sheet.abilities[1]?.tierValueThresholds).toBeUndefined()
+  })
+
+  it('parses the optional bio: a string stays, absent/null ⇒ null', () => {
+    expect(parseCharacterSheet({ ...validDto, bio: 'Ships code.' }).bio).toBe('Ships code.')
+    expect(parseCharacterSheet({ ...validDto, bio: null }).bio).toBeNull()
+    expect(parseCharacterSheet(validDto).bio).toBeNull() // absent
+  })
+
+  it('rejects a non-string bio (SEC-021)', () => {
+    expect(() => parseCharacterSheet({ ...validDto, bio: 42 })).toThrow(ApiError)
+    expect(() => parseCharacterSheet({ ...validDto, bio: { text: 'x' } })).toThrow(ApiError)
+  })
+
+  it('parses a blended ability\'s components, coercing string ints (FR-030)', () => {
+    const sheet = parseCharacterSheet({
+      ...validDto,
+      abilities: [
+        {
+          ability: 'CON', value: 14, drivingMetric: 'AccountAgeDays', explanation: 'x', tierIndex: 3,
+          components: [
+            { metric: 'AccountAgeDays', value: '2920', tierValueThresholds: [0, 16, '106', 684, 4424, 28578] },
+            { metric: 'LongestStreakDays', value: 30, tierValueThresholds: [0, 5, 15, 47, 141, 424] },
+          ],
+        },
+      ],
+    })
+    expect(sheet.abilities[0]?.components).toHaveLength(2)
+    expect(sheet.abilities[0]?.components?.[0]).toEqual({
+      metric: 'AccountAgeDays', value: 2920, tierValueThresholds: [0, 16, 106, 684, 4424, 28578],
+    })
+  })
+
+  it('rejects a malformed component (missing bands or non-integer value) (SEC-021)', () => {
+    expect(() =>
+      parseCharacterSheet({
+        ...validDto,
+        abilities: [{ ability: 'CON', value: 14, drivingMetric: 'AccountAgeDays', explanation: 'x', tierIndex: 3, components: [{ metric: 'AccountAgeDays', value: 'nope' }] }],
+      }),
+    ).toThrow(ApiError)
   })
 
   it('rejects a malformed tierValueThresholds: non-array or non-integer element (SEC-021)', () => {

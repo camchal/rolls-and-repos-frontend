@@ -1,4 +1,4 @@
-/* Heraldry theme — a royal Dungeons & Dragons proclamation.
+/* Heraldry theme - a royal Dungeons & Dragons proclamation.
  *
  * All colour, gradient, clip-path, transform, glow and animation lives here as classes
  * so the component carries NO inline style attribute (react/forbid-dom-props) and the
@@ -8,7 +8,7 @@
  * `rank-tier rank-tier-N` on the panel / rank element, which sets --rank-accent and
  * --rank-glow (from rankTheme.css) ON that element. Every gold-banner edge, crest and
  * box-shadow below reads those variables, so higher tiers glow more richly. No per-tier
- * colour is ever hardcoded here — only the fixed heraldic field (crimson / royal blue /
+ * colour is ever hardcoded here - only the fixed heraldic field (crimson / royal blue /
  * gold) is. */
 
 .hrl {
@@ -69,102 +69,67 @@
 }
 
 /* --- Header / royal proclamation ------------------------------------------- */
+/* --- Header: identity row + a Class / Level / Rank "stat trio" (B15) -------
+ * Class, Level and Rank are presented as three skewed pennant cards that echo the
+ * ability panels below. Class carries its own signature colour (data-class); Level and
+ * Rank are colour-rated on the tier ladder via --rank-accent / --rank-glow. The whole
+ * block is robust to a 39-char username (the login truncates, never pushes). */
 .hrl__header {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 2rem);
-  padding: clamp(1rem, 3vw, 2rem) clamp(1rem, 4vw, 3rem) clamp(1.4rem, 3.5vw, 2.4rem);
+  padding: clamp(1rem, 3vw, 1.6rem) clamp(1rem, 3vw, 1.8rem) clamp(1.2rem, 3vw, 1.7rem);
   border: 2px solid var(--hrl-gold);
   border-radius: 6px;
   background:
-    linear-gradient(180deg, rgba(20, 15, 10, 0.72), rgba(20, 15, 10, 0.9)),
-    linear-gradient(120deg, var(--hrl-crimson-deep), var(--hrl-royal-deep));
+    linear-gradient(180deg, rgba(20, 15, 10, 0.72), rgba(16, 13, 10, 0.9)),
+    rgba(16, 13, 10, 0.9);
   box-shadow:
     0 0 0 1px rgba(212, 175, 55, 0.35) inset,
-    0 12px 40px -12px rgba(0, 0, 0, 0.8),
-    0 0 28px -10px var(--hrl-gold);
+    0 12px 40px -14px rgba(0, 0, 0, 0.8);
 }
-
-/* Draped banners flanking the portrait — crimson and royal cloth hung from the top,
- * cut to a swallow-tail hem with a clip-path. */
-.hrl__drape {
+/* Gilded top rule, like each ability pennant's shine. */
+.hrl__header::before {
+  content: "";
   position: absolute;
-  top: -2px;
-  z-index: 1;
-  width: clamp(2rem, 5vw, 3.4rem);
-  height: clamp(6rem, 16vw, 9rem);
-  clip-path: polygon(0 0, 100% 0, 100% 78%, 50% 100%, 0 78%);
-  border-bottom: 2px solid var(--hrl-gold);
-  pointer-events: none;
+  inset: 4px 4px auto 4px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hrl-gold-bright), transparent);
+  opacity: 0.7;
 }
 
-.hrl__drape--left {
-  left: clamp(0.5rem, 3vw, 2rem);
-  background: linear-gradient(180deg, var(--hrl-crimson), var(--hrl-crimson-deep));
-  box-shadow: inset -6px 0 10px -6px rgba(0, 0, 0, 0.6);
+/* Identity row: signet portrait + @login (truncates so a long name never pushes). */
+.hrl__id {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.8rem, 2.5vw, 1.2rem);
+  min-width: 0;
 }
-
-.hrl__drape--right {
-  right: clamp(0.5rem, 3vw, 2rem);
-  background: linear-gradient(180deg, var(--hrl-royal), var(--hrl-royal-deep));
-  box-shadow: inset 6px 0 10px -6px rgba(0, 0, 0, 0.6);
-}
-
-/* --- Portrait ring as a gold signet / laurel ------------------------------- */
-.hrl__portrait {
-  position: relative;
-  z-index: 2;
+.hrl__id-portrait {
+  flex: 0 0 auto;
   display: grid;
   place-items: center;
-  flex: 0 0 auto;
-  padding: 8px;
 }
-
-.hrl__portrait :where(img, [role="img"]) {
-  position: relative;
-  z-index: 1;
+.hrl__id-portrait img,
+.hrl__id-portrait [role="img"] {
+  width: clamp(3rem, 9vw, 4rem);
+  height: clamp(3rem, 9vw, 4rem);
   border-radius: 50%;
-  box-shadow:
-    0 0 0 4px var(--hrl-bg),
-    0 0 0 6px var(--hrl-gold),
-    0 0 18px -2px var(--hrl-gold-deep);
-}
-
-.hrl__portrait-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    var(--hrl-gold-deep),
-    var(--hrl-gold-bright),
-    var(--hrl-gold),
-    var(--hrl-gold-bright),
-    var(--hrl-gold-deep)
-  );
-  box-shadow: 0 0 20px -4px var(--hrl-gold);
-  filter: blur(0.5px);
-}
-
-.hrl__marquee {
-  position: relative;
-  z-index: 2;
-  flex: 1 1 14rem;
-  min-width: 12rem;
+  box-shadow: 0 0 0 3px var(--hrl-bg), 0 0 0 5px var(--hrl-gold), 0 0 16px -3px var(--hrl-gold-deep);
 }
 
 .hrl__login {
   margin: 0;
-  font-size: clamp(1.2rem, 2.6vw, 2rem);
-  overflow-wrap: break-word;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: clamp(1.2rem, 3.4vw, 2rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 800;
   letter-spacing: 0.02em;
-  line-height: 1.05;
+  line-height: 1.1;
   text-transform: uppercase;
-  background: linear-gradient(180deg, var(--hrl-gold-bright) 8%, var(--hrl-gold) 48%, var(--hrl-gold-deep) 100%);
+  background-image: linear-gradient(180deg, var(--hrl-gold-bright) 8%, var(--hrl-gold) 48%, var(--hrl-gold-deep) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -172,95 +137,109 @@
 }
 
 .hrl__at {
-  color: var(--hrl-crimson);
-  -webkit-text-fill-color: currentColor;
+  color: var(--hrl-gold-deep);
+  -webkit-text-fill-color: var(--hrl-gold-deep);
 }
 
-.hrl__subline {
+/* --- Stat trio (Class / Level / Rank) as skewed pennants ------------------ */
+.hrl__trio {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.7rem;
-  margin: 0.7rem 0 0;
-  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  gap: 0.8rem 1.5rem;
+  margin-top: clamp(0.9rem, 2.5vw, 1.3rem);
+  padding: 0 0.4rem;
 }
 
-.hrl__class {
-  color: var(--hrl-parchment);
-  text-shadow: 0 0 10px rgba(212, 175, 55, 0.35);
-}
-
-.hrl__sep {
-  color: var(--hrl-gold);
-}
-
-.hrl__level {
-  color: var(--hrl-gold);
-}
-
-.hrl__level-num {
-  font-size: 1.35em;
-  font-weight: 900;
-  color: var(--hrl-gold-bright);
-}
-
-/* --- Overall rank crest badge (reads its own tier variables) --------------- */
-.hrl__rank {
+.hrl__stat {
   position: relative;
-  z-index: 2;
+  flex: 1 1 7rem;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.1rem;
-  flex: 0 0 auto;
-  margin-left: auto;
-  padding: 0.85rem 1.5rem 1.5rem;
-  /* Shield / escutcheon silhouette (point starts low so the tier name clears it). */
-  clip-path: polygon(0 0, 100% 0, 100% 80%, 50% 100%, 0 80%);
+  min-height: 3.9rem;
+  padding: 0.55rem 1.05rem;
+  transform: skewX(-11deg);
   border: 2px solid var(--rank-accent, var(--hrl-gold));
+  border-radius: 3px;
+  overflow: hidden;
   background:
-    linear-gradient(180deg, rgba(20, 15, 10, 0.65), rgba(20, 15, 10, 0.92)),
-    linear-gradient(160deg, var(--hrl-crimson-deep), var(--hrl-royal-deep));
+    linear-gradient(150deg, rgba(212, 175, 55, 0.08), rgba(20, 15, 10, 0.86)),
+    rgba(20, 15, 10, 0.7);
   box-shadow:
-    0 0 14px -2px var(--rank-glow, var(--hrl-gold)),
-    inset 0 0 16px -6px rgba(0, 0, 0, 0.7);
+    0 0 0 1px rgba(212, 175, 55, 0.28) inset,
+    0 0 12px -3px var(--rank-glow, var(--hrl-gold)),
+    inset 0 0 16px -7px var(--rank-accent, var(--hrl-gold));
 }
-
-.hrl__rank-crest {
-  font-size: 0.9rem;
+/* Content is counter-skewed so text stays upright while the card slants, and centred
+ * vertically so the shorter (Level, Rank) cards don't leave an empty band. */
+.hrl__stat-in { display: block; position: relative; z-index: 1; flex: 1 1 auto; min-width: 0; transform: skewX(11deg); }
+.hrl__stat-crest {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  z-index: 2;
+  transform: skewX(11deg);
+  font-size: 0.8rem;
   line-height: 1;
   color: var(--rank-glow, var(--hrl-gold));
-  filter: drop-shadow(0 0 6px var(--rank-glow, var(--hrl-gold)));
+  filter: drop-shadow(0 0 5px var(--rank-glow, var(--hrl-gold)));
 }
-
-.hrl__rank-label {
-  font-size: 0.62rem;
+.hrl__stat-label {
+  display: block;
+  font-size: 0.56rem;
   font-weight: 800;
-  letter-spacing: 0.35em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: rgba(243, 233, 210, 0.7);
+  color: var(--rank-glow, var(--hrl-gold-deep));
 }
-
-.hrl__rank-value {
-  font-size: clamp(1.9rem, 6vw, 2.8rem);
+/* The value keeps its gradient on the TEXT (background-image + clip:text), never the
+ * `background` shorthand - the shorthand would reset background-clip and hide the text. */
+.hrl__stat-value {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: clamp(1.5rem, 4.2vw, 2.1rem);
   font-weight: 900;
   line-height: 1;
-  background: linear-gradient(180deg, var(--hrl-gold-bright) 10%, var(--hrl-gold) 55%, var(--rank-glow, var(--hrl-gold-deep)) 100%);
+  background-image: linear-gradient(180deg, var(--hrl-gold-bright) 10%, var(--hrl-gold) 50%, var(--rank-glow, var(--hrl-gold-deep)) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 0 8px var(--rank-glow, var(--hrl-gold)));
+  filter: drop-shadow(0 0 7px var(--rank-glow, transparent));
+}
+/* Word values (Class, Rank name) stay on ONE line - never break "BARBARIAN" - and
+ * clip with an ellipsis in the impossible case they don't fit. */
+.hrl__stat-value--text {
+  font-size: clamp(0.92rem, 2.3vw, 1.2rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.hrl__rank-name {
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--rank-glow, var(--hrl-gold));
+/* Class card carries its own signature colour per class. */
+.hrl__stat--class { --cls: var(--hrl-gold); --cls2: var(--hrl-gold-deep); }
+.hrl__stat--class[data-class="Fighter"]   { --cls: #d85f63; --cls2: #7a2b30; }
+.hrl__stat--class[data-class="Rogue"]     { --cls: #46b985; --cls2: #1c5c42; }
+.hrl__stat--class[data-class="Barbarian"] { --cls: #e6923f; --cls2: #7d4418; }
+.hrl__stat--class[data-class="Wizard"]    { --cls: #8b7ff0; --cls2: #4338ca; }
+.hrl__stat--class[data-class="Cleric"]    { --cls: #edc75a; --cls2: #8a6a1e; }
+.hrl__stat--class[data-class="Bard"]      { --cls: #d873b0; --cls2: #7c2f5c; }
+.hrl__stat--class {
+  border-color: var(--cls);
+  background:
+    radial-gradient(130% 100% at 25% 0%, color-mix(in srgb, var(--cls) 32%, transparent), transparent 62%),
+    linear-gradient(160deg, rgba(20, 15, 10, 0.85), rgba(10, 8, 6, 0.94));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--cls) 30%, transparent) inset,
+    0 0 18px -4px var(--cls),
+    inset 0 0 22px -9px var(--cls);
+}
+.hrl__stat--class .hrl__stat-crest { color: var(--cls); filter: drop-shadow(0 0 6px var(--cls)); }
+.hrl__stat--class .hrl__stat-label { color: var(--cls); }
+.hrl__stat--class .hrl__stat-value {
+  background-image: linear-gradient(180deg, #fff 4%, var(--cls) 58%, var(--cls2) 100%);
+  filter: drop-shadow(0 0 7px var(--cls));
 }
 
 /* --- Slanted heraldic pennant stat panels ---------------------------------- */
@@ -299,7 +278,7 @@
   transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-/* Gilded top edge — a thin gold rule of tier-shine along the slant. */
+/* Gilded top edge - a thin gold rule of tier-shine along the slant. */
 .hrl__panel-skew::before {
   content: "";
   position: absolute;
@@ -459,22 +438,9 @@
 
 /* --- Motion (opt-in only) -------------------------------------------------- */
 @media (prefers-reduced-motion: no-preference) {
-  .hrl__portrait-ring {
-    animation: hrl-signet-spin 14s linear infinite;
-  }
-
-  .hrl__crest {
+  .hrl__crest,
+  .hrl__stat-crest {
     animation: hrl-crest-shine 4.5s ease-in-out infinite;
-  }
-
-  .hrl__rank-crest {
-    animation: hrl-crest-shine 4.5s ease-in-out infinite;
-  }
-
-  @keyframes hrl-signet-spin {
-    to {
-      transform: rotate(360deg);
-    }
   }
 
   @keyframes hrl-crest-shine {
@@ -516,14 +482,76 @@
 }
 
 /* --- Proclamation footer (calibration / rank stamps) ---------------------- */
+/* --- Bio band (subject-supplied text, or a friendly empty state) ---------- */
+.hrl__bio {
+  position: relative;
+  z-index: 2;
+  max-width: 46ch;
+  margin: 1.1rem auto 0;
+  padding: 0.65rem 1rem;
+  text-align: center;
+  font-size: clamp(0.85rem, 2.2vw, 1rem);
+  font-style: italic;
+  line-height: 1.5;
+  color: var(--hrl-parchment);
+  border-top: 1px solid rgba(212, 175, 55, 0.25);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  overflow-wrap: break-word;
+}
+
+/* The "maybe one day.." placeholder reads as a quiet aside, not a real bio. */
+.hrl__bio--empty {
+  color: rgba(243, 233, 210, 0.42);
+}
+
 .hrl__foot {
   position: relative;
   z-index: 2;
   margin-top: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
   text-align: center;
   font-size: 0.66rem;
   letter-spacing: 0.08em;
   color: rgba(243, 233, 210, 0.5);
+}
+
+/* --- "View on GitHub" link (GitHub mark + label) -------------------------- */
+.hrl__gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--hrl-gold-bright);
+  background: linear-gradient(180deg, var(--hrl-royal), var(--hrl-royal-deep));
+  border: 2px solid var(--hrl-gold);
+  border-radius: 4px;
+  box-shadow: 0 0 16px -6px var(--hrl-gold);
+  transition: box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.hrl__gh:hover {
+  border-color: var(--hrl-gold-bright);
+  box-shadow: 0 0 20px -4px var(--hrl-gold-bright);
+  transform: translateY(-1px);
+}
+
+.hrl__gh:focus-visible {
+  outline: 2px solid var(--hrl-gold-bright);
+  outline-offset: 2px;
+}
+
+.hrl__gh-mark {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
 }
 
 /* --- Toggle hint + expanded state ----------------------------------------- */
@@ -552,6 +580,11 @@
   margin-top: 0.95rem;
   padding-top: 0.85rem;
   border-top: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+/* A blended ability (CON) stacks two tracks - space them apart. */
+.hrl__range-group + .hrl__range-group {
+  margin-top: 0.9rem;
 }
 
 .hrl__range-caption {
@@ -619,23 +652,8 @@
 
 /* --- Mobile: stack the header into a centered column, tighten the frame ----- */
 @media (max-width: 480px) {
-  .hrl__header {
-    flex-direction: column;
-    text-align: center;
-  }
-
-  .hrl__marquee {
-    flex-basis: auto;
-    min-width: 0;
-  }
-
-  .hrl__subline,
   .hrl__badges {
     justify-content: center;
-  }
-
-  .hrl__rank {
-    margin-left: 0;
   }
 
   .hrl::after {

@@ -16,9 +16,10 @@ export default function App() {
       <main className="mx-auto max-w-3xl p-6">
         <header className="mb-6 text-center">
           <div className="chrome-masthead">
-            <span className="chrome-mark" aria-hidden="true">
-              ✷
-            </span>
+            {/* Served from public/ (not imported) so it stays a same-origin file the
+                strict CSP allows via img-src 'self' - a small import would be inlined as
+                a data: URI and blocked. Mirrors the self-hosted fonts. */}
+            <img className="chrome-octo" src="/octocat-die.png" alt="" aria-hidden="true" />
             <div>
               <h1 className="chrome-title">
                 Rolls <span className="amp">&amp;</span> Repos

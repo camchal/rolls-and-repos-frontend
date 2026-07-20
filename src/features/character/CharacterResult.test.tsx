@@ -4,7 +4,7 @@ import { CharacterResult } from './CharacterResult'
 import { sampleSheet } from '../../test/fixtures'
 import { jsonResponse, renderWithClient } from '../../test/utils'
 
-// FE-15 — explicit coverage of every query state (FR-002/003/040, SEC-021).
+// FE-15 - explicit coverage of every query state (FR-002/003/040, SEC-021).
 describe('CharacterResult states (FE-15)', () => {
   const fetchMock = vi.fn()
 
@@ -41,7 +41,7 @@ describe('CharacterResult states (FE-15)', () => {
     fetchMock.mockResolvedValue(jsonResponse({ ...sampleSheet, level: 1 }))
     renderWithClient(<CharacterResult username="newbie" />)
     await screen.findByRole('region', { name: /character sheet for octocat/i })
-    expect(screen.getByLabelText(/^level 1$/i)).toBeInTheDocument()
+    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('1')
   })
 
   it('shows a friendly retry message on 503 (FR-040)', async () => {

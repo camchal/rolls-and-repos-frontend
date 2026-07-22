@@ -10,7 +10,7 @@ describe('AboutPage (how scores work)', () => {
     }
     expect(screen.getByText('Mythic')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: /beyond measure/i })).toBeInTheDocument()
-    expect(screen.getByText(/66 developers kept/i)).toBeInTheDocument()
+    expect(screen.getByText(/sampled from ~490 active developers/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /back/i })).toBeInTheDocument()
   })
 

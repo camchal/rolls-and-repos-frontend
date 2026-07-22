@@ -1,7 +1,7 @@
 /* Rank-tier theme (ADR-0011, SEC-018).
  *
- * ALL tier colour lives here as CSS classes / custom properties — never as an inline
- * style attribute — so the production CSP can stay `style-src 'self'` without
+ * ALL tier colour lives here as CSS classes / custom properties - never as an inline
+ * style attribute - so the production CSP can stay `style-src 'self'` without
  * 'unsafe-inline'. Changing the entire rank look is a one-file edit here (FR-057).
  *
  * Two variables per tier:
@@ -19,12 +19,12 @@
   color: #ffffff;
 }
 
-.rank-tier-0 { --rank-accent: #475569; --rank-glow: #94a3b8; } /* Common    — slate  */
-.rank-tier-1 { --rank-accent: #0f766e; --rank-glow: #2dd4bf; } /* Uncommon  — teal   */
-.rank-tier-2 { --rank-accent: #4338ca; --rank-glow: #818cf8; } /* Rare      — indigo */
-.rank-tier-3 { --rank-accent: #9333ea; --rank-glow: #d8b4fe; } /* Epic      — violet */
-.rank-tier-4 { --rank-accent: #b45309; --rank-glow: #fbbf24; } /* Legendary — amber  */
-.rank-tier-5 { --rank-accent: #be123c; --rank-glow: #fb7185; } /* Mythic    — rose   */
+.rank-tier-0 { --rank-accent: #475569; --rank-glow: #94a3b8; } /* Common    - slate  */
+.rank-tier-1 { --rank-accent: #0f766e; --rank-glow: #2dd4bf; } /* Uncommon  - teal   */
+.rank-tier-2 { --rank-accent: #4338ca; --rank-glow: #818cf8; } /* Rare      - indigo */
+.rank-tier-3 { --rank-accent: #9333ea; --rank-glow: #d8b4fe; } /* Epic      - violet */
+.rank-tier-4 { --rank-accent: #b45309; --rank-glow: #fbbf24; } /* Legendary - amber  */
+.rank-tier-5 { --rank-accent: #be123c; --rank-glow: #fb7185; } /* Mythic    - rose   */
 
 /* "Beyond measure" (FR-017): a stat GitHub couldn't count for a hyper-active account.
  * A distinct cosmic gradient; both stops are dark enough that white text clears AA. */

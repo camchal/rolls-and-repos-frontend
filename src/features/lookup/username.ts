@@ -1,4 +1,4 @@
-// GitHub username grammar (FR-004) — the SAME pattern the backend enforces at the
+// GitHub username grammar (FR-004) - the SAME pattern the backend enforces at the
 // edge. Validating here (SEC-020) blocks obviously-bad input before any request and
 // gives an accessible inline error. The pattern is linear (bounded character class),
 // so it carries no ReDoS risk; the backend remains the authoritative check.

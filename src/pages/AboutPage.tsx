@@ -1,136 +1,133 @@
-// "How scores work" page (?view=about). Explains data collection and calibration.
-// Static content (the v1-pilot numbers), with CSS + inline SVG visuals only, so it adds
-// no chart dependency and stays within the strict CSP (no inline style, SEC-018).
+// "How scores work" (?view=about) - a plain-language explainer of the scoring model.
+// Static content styled with the app's arcane palette; class-based only (no inline
+// style, SEC-018) and no chart dependency (one hand-drawn SVG curve), so it stays within
+// the strict CSP. Numbers reflect the v2-firehose calibration.
 
 import { setQuery } from '../app/url'
+import { rankTier } from '../features/character/rankTheme'
+import './about.css'
 
-// Score a typical (median) and a strong (p90) active dev reaches, per stat, under v1-pilot.
-const STATS = [
-  { code: 'STR', metric: 'Contributions, last year', median: 15, strong: 18 },
-  { code: 'DEX', metric: 'Distinct languages', median: 10, strong: 13 },
-  { code: 'CON', metric: 'Account age and streak', median: 13, strong: 15 },
-  { code: 'INT', metric: 'Stars, top 100 repos', median: 6, strong: 17 },
-  { code: 'WIS', metric: 'PRs, reviews, issues', median: 12, strong: 17 },
-  { code: 'CHA', metric: 'Followers', median: 9, strong: 17 },
+// Each ability is rolled from ONE public GitHub metric, and defines one D&D class.
+const ABILITIES = [
+  { code: 'STR', name: 'Strength', metric: 'Contributions in the last year', klass: 'Fighter' },
+  { code: 'DEX', name: 'Dexterity', metric: 'Distinct primary languages', klass: 'Rogue' },
+  { code: 'CON', name: 'Constitution', metric: 'Account age plus longest streak', klass: 'Barbarian' },
+  { code: 'INT', name: 'Intelligence', metric: 'Stars across your top repositories', klass: 'Wizard' },
+  { code: 'WIS', name: 'Wisdom', metric: 'Pull requests, reviews and issues', klass: 'Cleric' },
+  { code: 'CHA', name: 'Charisma', metric: 'Followers', klass: 'Bard' },
 ]
 
-const TIERS = [
-  { name: 'Common', range: '3 to 7', tier: 0 },
-  { name: 'Uncommon', range: '8 to 10', tier: 1 },
-  { name: 'Rare', range: '11 to 13', tier: 2 },
-  { name: 'Epic', range: '14 to 16', tier: 3 },
-  { name: 'Legendary', range: '17 to 19', tier: 4 },
-  { name: 'Mythic', range: '20', tier: 5 },
-]
+// The six rarity tiers and the 3 to 20 score band each covers (rank table v0).
+const TIER_RANGES = ['3 to 7', '8 to 10', '11 to 13', '14 to 16', '17 to 19', '20']
 
-// A log curve from 3 to 20 across a metric's range, as SVG points.
-const CEILING = 10000
+// One log curve from a score of 3 up to 20 across a metric's range, as SVG points.
 const CURVE = Array.from({ length: 41 }, (_, i) => {
   const x = i / 40
-  const value = x * CEILING
-  const fraction = value <= 0 ? 0 : Math.log10(1 + value) / Math.log10(1 + CEILING)
-  return `${(8 + x * 184).toFixed(1)},${(96 - fraction * 84).toFixed(1)}`
+  const f = x <= 0 ? 0 : Math.log10(1 + x * 10000) / Math.log10(1 + 10000)
+  return `${(10 + x * 180).toFixed(1)},${(92 - f * 78).toFixed(1)}`
 }).join(' ')
-
-/** A 3 to 20 bar: solid to the typical dev's score, faded to the strong dev's score. */
-function Spread({ median, strong }: { median: number; strong: number }) {
-  return (
-    <div className="jrpg-meter about-spread" aria-hidden="true">
-      {Array.from({ length: 20 }, (_, i) => (
-        <span
-          key={i}
-          className={i < median ? 'jrpg-seg jrpg-seg--on' : i < strong ? 'jrpg-seg jrpg-seg--mid' : 'jrpg-seg'}
-        />
-      ))}
-    </div>
-  )
-}
 
 export function AboutPage() {
   return (
-    <section className="jrpg-window flex flex-col gap-6" aria-label="How scores work">
-      <div className="flex items-center justify-between">
-        <h2 className="jrpg-name font-pixel">How scores work</h2>
-        <button type="button" className="jrpg-chip font-pixel" onClick={() => setQuery({})}>
-          Back
+    <section className="about" aria-label="How scores work">
+      <header className="about__head">
+        <h2 className="about__title font-pixel">How scores work</h2>
+        <button type="button" className="about__back" onClick={() => setQuery({})}>
+          ← Back
         </button>
-      </div>
-      <p className="jrpg-subtitle">
-        Each stat comes from one GitHub metric, scaled to how real active developers actually look.
+      </header>
+
+      <p className="about__lead">
+        Rolls &amp; Repos reads a public GitHub profile and rolls it into a Dungeons &amp; Dragons
+        character sheet: six ability scores, a class, a level, and an overall rank. Nothing is random,
+        so the same profile always produces the same sheet.
       </p>
 
-      <div>
-        <h3 className="font-pixel text-slate-200">The six stats</h3>
-        <p className="mt-1 text-xs text-slate-400">
-          Solid marks a typical active dev. Faded marks a strong, top ten percent dev.
-        </p>
-        <ul className="mt-3 flex flex-col gap-3">
-          {STATS.map((s) => (
-            <li key={s.code} className="grid grid-cols-[3rem_1fr] items-center gap-3">
-              <div>
-                <div className="font-pixel text-slate-100">{s.code}</div>
-                <div className="text-[10px] text-slate-400">{s.metric}</div>
-              </div>
-              <Spread median={s.median} strong={s.strong} />
+      <div className="about__section">
+        <h3 className="about__h">The six abilities</h3>
+        <p className="about__p">Each ability is rolled from a single GitHub metric, and names a D&amp;D class.</p>
+        <ul className="about__abilities">
+          {ABILITIES.map((a) => (
+            <li key={a.code} className="about__ability">
+              <span className="about__code">{a.code}</span>
+              <span className="about__ability-body">
+                <span className="about__ability-name">{a.name}</span>
+                <span className="about__metric">{a.metric}</span>
+              </span>
+              <span className="about__class" data-class={a.klass}>{a.klass}</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div>
-        <h3 className="font-pixel text-slate-200">From metric to score</h3>
-        <p className="mt-1 text-sm text-slate-300">
-          Every metric runs through a curve from 3 to 20. It is anchored so a typical active dev sits
-          above the floor and standouts pull ahead. It is a spread of real developers, not a flat average.
+      <div className="about__section">
+        <h3 className="about__h">Turning a metric into a score</h3>
+        <p className="about__p">
+          Every metric runs through the same curve to land on a score from <b>3 to 20</b>. More is always
+          better, but with diminishing returns: going from 0 to 100 followers moves your score far more
+          than 900 to 1,000 does. The curve is calibrated against real developers, so a typical active dev
+          sits mid-scale and standouts pull ahead.
         </p>
-        <svg viewBox="0 0 200 110" className="mt-3 w-full max-w-sm" role="img" aria-label="A rising log curve from a score of 3 up to 20">
-          <line x1="8" y1="96" x2="192" y2="96" stroke="#475569" strokeWidth="1" />
-          <line x1="8" y1="12" x2="8" y2="96" stroke="#475569" strokeWidth="1" />
-          <polyline points={CURVE} fill="none" stroke="#e8c15a" strokeWidth="2" />
-          <text x="2" y="16" fill="#aab3e6" fontSize="8">20</text>
-          <text x="4" y="100" fill="#aab3e6" fontSize="8">3</text>
-          <text x="150" y="108" fill="#aab3e6" fontSize="8">metric</text>
+        <svg className="about__curve" viewBox="0 0 200 104" role="img" aria-label="A rising curve: the score climbs fast at first, then levels off as the metric grows.">
+          <line className="about__axis" x1="10" y1="92" x2="190" y2="92" />
+          <line className="about__axis" x1="10" y1="10" x2="10" y2="92" />
+          <polyline className="about__line" points={CURVE} />
+          <text className="about__curve-label" x="1" y="16">20</text>
+          <text className="about__curve-label" x="3" y="96">3</text>
+          <text className="about__curve-label" x="118" y="102">more of the metric →</text>
         </svg>
       </div>
 
-      <div>
-        <h3 className="font-pixel text-slate-200">Rarity tiers</h3>
-        <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {TIERS.map((t) => (
-            <li key={t.name} className={`rank-tier-${t.tier} flex items-center justify-between rounded rank-badge px-2 py-1`}>
-              <span className="text-xs font-semibold">{t.name}</span>
-              <span className="text-[10px] tabular-nums">{t.range}</span>
-            </li>
-          ))}
+      <div className="about__section">
+        <h3 className="about__h">Class, level and rank</h3>
+        <dl className="about__defs">
+          <dt>Class</dt>
+          <dd>The D&amp;D class of your single highest ability. Most stars makes you a Wizard, most followers a Bard, and so on.</dd>
+          <dt>Level (1 to 20)</dt>
+          <dd>Overall experience: mostly your contributions, plus how long you&apos;ve been on GitHub. Even a brand-new account is a proud Level 1.</dd>
+          <dt>Rank</dt>
+          <dd>The rarity tier your best ability lands in. It is the one headline grade for the whole sheet.</dd>
+        </dl>
+      </div>
+
+      <div className="about__section">
+        <h3 className="about__h">Rarity tiers</h3>
+        <p className="about__p">Every score falls into one of six tiers.</p>
+        <ul className="about__tiers">
+          {TIER_RANGES.map((range, i) => {
+            const tier = rankTier(i)
+            return (
+              <li key={tier.name} className={`about__tier ${tier.className}`}>
+                <span className="about__tier-name">{tier.name}</span>
+                <span className="about__tier-range">{range}</span>
+              </li>
+            )
+          })}
         </ul>
       </div>
 
-      <div>
-        <h3 className="font-pixel text-slate-200">How the data was collected</h3>
-        <p className="mt-1 text-sm text-slate-300">
-          We sample developers who are active right now, from GitHub&apos;s public events stream, then drop
-          bots, brand new accounts, and orgs. About four in five are noise.
-        </p>
-        <div className="mt-3 max-w-sm">
-          <div className="jrpg-meter about-spread" aria-hidden="true">
-            {Array.from({ length: 20 }, (_, i) => (
-              <span key={i} className={i < 4 ? 'jrpg-seg jrpg-seg--on' : 'jrpg-seg'} />
-            ))}
-          </div>
-          <p className="mt-1 text-xs text-slate-400">66 developers kept, out of 360 fetched.</p>
-        </div>
-      </div>
-
-      <div>
-        <h3 className="font-pixel text-slate-200">Beyond measure</h3>
-        <p className="mt-1 text-sm text-slate-300">
-          Some accounts are too active to measure. When GitHub cannot return a stat, it shows as beyond
-          measure and is set aside from the class and rank. A contribution streak that fills the whole
-          year shows as an eternal streak.
+      <div className="about__section">
+        <h3 className="about__h">Where the numbers come from</h3>
+        <p className="about__p">
+          The curve is anchored to real data. We sampled roughly <b>490 active developers</b> from
+          GitHub&apos;s public events stream, dropped bots, organisations, and brand-new throwaway accounts,
+          and set each metric&apos;s ceiling from what remained. Account age and streak are capped at their
+          real limits (GitHub&apos;s own age, and the one-year contribution window), so no tier is out of
+          reach. Every sheet is stamped with the calibration version that produced it.
         </p>
       </div>
 
-      <p className="jrpg-foot">Calibration v1-pilot. Sampled from 66 active developers, July 2026.</p>
+      <div className="about__section">
+        <h3 className="about__h">Beyond measure</h3>
+        <p className="about__p">
+          A few accounts are so active that GitHub can&apos;t fully measure them. When a stat can&apos;t be
+          sized it shows as <span className="about__beyond">Beyond Measure (∞)</span> and steps out of your
+          class and rank rather than guessing a number. A contribution streak that fills the whole year
+          shows as an <b>Eternal Streak</b>.
+        </p>
+      </div>
+
+      <p className="about__foot">Calibration v2-firehose. Sampled from ~490 active developers.</p>
     </section>
   )
 }

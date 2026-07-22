@@ -1,6 +1,6 @@
 /* 16-bit JRPG "status screen" theme (task/ui-overhaul).
  *
- * All presentation lives in classes — no inline style (SEC-018) — so the strict CSP
+ * All presentation lives in classes - no inline style (SEC-018) - so the strict CSP
  * (`style-src 'self'`) holds. Tier colour comes from --rank-accent / --rank-glow
  * (rankTheme.css); this file owns the STRUCTURE and EFFECTS. Every animation is gated
  * behind `prefers-reduced-motion: no-preference` (NFR-007). */
@@ -244,7 +244,7 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-/* Beyond-measure (unmeasurable, FR-017) — a cosmic frame */
+/* Beyond-measure (unmeasurable, FR-017) - a cosmic frame */
 .jrpg-card--unmeasurable {
   background: linear-gradient(180deg, #3b1a63, #1a1140);
   border-color: #a855f7;

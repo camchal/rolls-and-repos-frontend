@@ -1,0 +1,46 @@
+/* DEV-ONLY corner tray. A fully transparent hotspot in the top-left reveals the scenario
+ * picker on hover (or keyboard focus); it is removed entirely on touch / no-hover devices
+ * so it never overlaps or intercepts taps on mobile. This whole component (and thus this
+ * stylesheet) is tree-shaken out of production. */
+
+.dev-tray {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+}
+
+/* The invisible hover target sitting in the very corner. */
+.dev-tray__hotspot {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+/* Hidden via opacity (not visibility/display) so it stays visually invisible yet
+ * keyboard-reachable - tabbing in fires :focus-within and reveals it. pointer-events
+ * are off until revealed so it never intercepts clicks on the UI beneath. */
+.dev-tray__panel {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  width: 18rem;
+  max-width: calc(100vw - 1rem);
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  pointer-events: none;
+}
+
+.dev-tray:hover .dev-tray__panel,
+.dev-tray:focus-within .dev-tray__panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Touch / no-hover (mobile): drop the tray entirely so it can't interfere. */
+@media (hover: none), (pointer: coarse) {
+  .dev-tray {
+    display: none;
+  }
+}

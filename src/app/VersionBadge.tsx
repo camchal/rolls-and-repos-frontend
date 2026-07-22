@@ -1,5 +1,5 @@
 // A deliberately unobtrusive version marker (CONTRIBUTING.md). It sits near-invisible in
-// the corner, darkens on hover, and its title tooltip shows the full version — so the
+// the corner, darkens on hover, and its title tooltip shows the full version - so the
 // build is always identifiable without cluttering the UI. Tailwind classes only, no
 // inline style (SEC-018), so the strict CSP holds.
 

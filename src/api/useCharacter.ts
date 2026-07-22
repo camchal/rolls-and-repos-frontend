@@ -1,8 +1,8 @@
-// FE-6 — server-state for a character lookup (FR-002/003/040).
+// FE-6 - server-state for a character lookup (FR-002/003/040).
 //
 // TanStack Query owns loading/success/error and caching; this hook just wires the
 // transport (FE-4) to the shape guard (FE-5). A low/zero-activity account is a
-// perfectly ordinary success carrying level 1 (FR-003) — no special-casing here.
+// perfectly ordinary success carrying level 1 (FR-003) - no special-casing here.
 
 import { useQuery } from '@tanstack/react-query'
 import { ApiError, type ApiErrorKind, requestCharacter } from './client'

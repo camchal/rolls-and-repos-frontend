@@ -30,7 +30,7 @@ export function UsernameForm({ onSubmit, isPending = false }: UsernameFormProps)
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2">
-      <label htmlFor={inputId} className="font-medium text-slate-200">
+      <label htmlFor={inputId} className="chrome-label">
         GitHub username
       </label>
       <div className="flex gap-2">
@@ -52,12 +52,12 @@ export function UsernameForm({ onSubmit, isPending = false }: UsernameFormProps)
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           disabled={isPending}
-          className="flex-1 rounded border border-amber-500/40 bg-slate-900/70 px-3 py-2 text-slate-100 placeholder:text-slate-500"
+          className="chrome-input"
         />
         <button
           type="submit"
           disabled={isPending}
-          className="jrpg-class rounded px-4 py-2 font-semibold disabled:opacity-60"
+          className="chrome-button"
         >
           {isPending ? 'Rolling…' : 'Roll character'}
         </button>

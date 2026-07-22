@@ -1,0 +1,218 @@
+/* "How scores work" page. Arcane palette from index.css :root (--hrl-*, --arc-*).
+ * Class-only styling (no inline style) so the strict CSP stays style-src 'self'. */
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6rem;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border: 1px solid rgba(129, 140, 248, 0.35);
+  border-radius: 10px;
+  background:
+    radial-gradient(90% 60% at 12% 0%, rgba(67, 56, 202, 0.14), transparent 60%),
+    linear-gradient(180deg, rgba(18, 16, 34, 0.92), rgba(10, 9, 18, 0.95));
+  color: var(--hrl-ink);
+}
+
+/* --- Header --------------------------------------------------------------- */
+.about__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.about__title {
+  margin: 0;
+  font-size: clamp(1.3rem, 4vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--hrl-gold-bright);
+  text-shadow: 0 0 14px var(--arc-glow);
+}
+.about__back {
+  flex: 0 0 auto;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--hrl-gold-bright);
+  background: rgba(20, 18, 40, 0.7);
+  border: 1px solid rgba(129, 140, 248, 0.5);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.about__back:hover {
+  border-color: var(--arc-glow);
+  box-shadow: 0 0 12px -3px var(--arc-glow);
+}
+
+.about__lead {
+  margin: 0;
+  font-family: var(--hrl-serif);
+  font-size: clamp(0.98rem, 2.4vw, 1.12rem);
+  line-height: 1.6;
+  color: var(--hrl-ink);
+}
+
+/* --- Sections ------------------------------------------------------------- */
+.about__section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.about__h {
+  margin: 0;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(129, 140, 248, 0.28);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--arc-glow);
+}
+.about__p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: rgba(243, 233, 210, 0.85);
+}
+.about__p b {
+  color: var(--hrl-gold-bright);
+  font-weight: 700;
+}
+
+/* --- The six abilities ---------------------------------------------------- */
+.about__abilities {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.about__ability {
+  display: grid;
+  grid-template-columns: 3rem 1fr auto;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 5px;
+  background: rgba(20, 18, 40, 0.4);
+}
+.about__code {
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--hrl-gold-bright);
+  text-shadow: 0 0 8px var(--arc-glow);
+}
+.about__ability-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.about__ability-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--hrl-ink);
+}
+.about__metric {
+  font-size: 0.78rem;
+  color: rgba(243, 233, 210, 0.6);
+}
+.about__class {
+  flex: 0 0 auto;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cls, var(--arc-glow));
+  border: 1px solid color-mix(in srgb, var(--cls, var(--arc-glow)) 55%, transparent);
+  border-radius: 999px;
+  text-shadow: 0 0 8px color-mix(in srgb, var(--cls, var(--arc-glow)) 55%, transparent);
+}
+/* Each class tag in its own signature colour, matching the sheet's Class card. */
+.about__class[data-class="Fighter"]   { --cls: #d85f63; }
+.about__class[data-class="Rogue"]     { --cls: #46b985; }
+.about__class[data-class="Barbarian"] { --cls: #e6923f; }
+.about__class[data-class="Wizard"]    { --cls: #8b7ff0; }
+.about__class[data-class="Cleric"]    { --cls: #edc75a; }
+.about__class[data-class="Bard"]      { --cls: #d873b0; }
+
+/* "Beyond Measure" in the sheet's beyond-measure colour (rankTheme.css .beyond-measure-card). */
+.about__beyond {
+  color: #e879f9;
+  font-weight: 700;
+  text-shadow: 0 0 10px rgba(232, 121, 249, 0.5);
+}
+
+/* --- Curve ---------------------------------------------------------------- */
+.about__curve {
+  width: 100%;
+  max-width: 24rem;
+  margin-top: 0.2rem;
+}
+.about__axis { stroke: var(--arc-accent); stroke-width: 1; }
+.about__line { fill: none; stroke: var(--arc-glow); stroke-width: 2; filter: drop-shadow(0 0 3px var(--arc-glow)); }
+.about__curve-label { fill: rgba(243, 233, 210, 0.6); font-size: 8px; }
+
+/* --- Class / level / rank definitions ------------------------------------- */
+.about__defs {
+  margin: 0;
+  display: grid;
+  gap: 0.2rem 0.9rem;
+}
+.about__defs dt {
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+  color: var(--hrl-gold-bright);
+}
+.about__defs dd {
+  margin: 0 0 0.65rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: rgba(243, 233, 210, 0.85);
+}
+.about__defs dd:last-child { margin-bottom: 0; }
+
+/* --- Rarity tiers ---------------------------------------------------------- */
+.about__tiers {
+  list-style: none;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem;
+}
+.about__tier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--rank-accent, var(--arc-glow));
+  border-radius: 5px;
+  box-shadow: inset 0 0 14px -8px var(--rank-glow, var(--arc-glow));
+}
+.about__tier-name {
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--rank-glow, var(--hrl-gold-bright));
+}
+.about__tier-range {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(243, 233, 210, 0.7);
+}
+
+.about__foot {
+  margin: 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid rgba(129, 140, 248, 0.2);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: rgba(243, 233, 210, 0.5);
+}

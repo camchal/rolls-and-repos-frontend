@@ -14,9 +14,9 @@ export function RecentUsernames({ onSelect }: RecentUsernamesProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Recent usernames">
-      <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Recent</span>
+      <span className="chrome-label">Recent</span>
       {recents.map((name) => (
-        <button key={name} type="button" className="jrpg-chip font-pixel" onClick={() => onSelect(name)}>
+        <button key={name} type="button" className="chrome-chip" onClick={() => onSelect(name)}>
           {name}
         </button>
       ))}

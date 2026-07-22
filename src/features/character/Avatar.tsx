@@ -1,8 +1,8 @@
-// FE-11 — hardened avatar rendering.
+// FE-11 - hardened avatar rendering.
 //
 // The avatar URL is subject-controlled, so it passes safeAvatarUrl (https + GitHub
 // CDN pin, SEC-016) before ever becoming an <img src>. When it fails the check we
-// render an initial placeholder instead — never an unsafe URL. The <img> carries
+// render an initial placeholder instead - never an unsafe URL. The <img> carries
 // referrerpolicy="no-referrer" so the visitor's IP/URL isn't leaked to the CDN, and
 // loading="lazy" (SEC-024), plus descriptive alt text (FR-031, NFR-007).
 

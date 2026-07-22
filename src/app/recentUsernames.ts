@@ -1,4 +1,4 @@
-// Session-only recent usernames. In-memory module store (same pattern as url.ts) —
+// Session-only recent usernames. In-memory module store (same pattern as url.ts) -
 // it lives as long as the SPA is mounted and is cleared on a full page reload. NOT
 // persisted: no localStorage/sessionStorage, nothing long-term (NFR-003 stays true).
 

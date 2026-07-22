@@ -8,7 +8,8 @@ describe('CharacterSheet (FE-10)', () => {
     const { container } = render(<CharacterSheet sheet={sampleSheet} />)
     expect(screen.getByRole('heading', { name: 'octocat' })).toBeInTheDocument()
     expect(screen.getByText('Bard')).toBeInTheDocument()
-    expect(screen.getByLabelText(/level 12/i)).toBeInTheDocument()
+    // Level is a stat card: "Level" label + its value
+    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('12')
 
     // overallRank 5 → Mythic in the header (the CHA card also shows tier 5 by FR-051).
     const header = container.querySelector('header')
@@ -32,18 +33,21 @@ describe('CharacterSheet (FE-10)', () => {
 
     await user.click(strButton)
     expect(strButton).toHaveAttribute('aria-expanded', 'true')
-    // the top tier band label — the raw GitHub numbers behind Mythic
+    // the top tier band label - the raw GitHub numbers behind Mythic
     expect(screen.getByText('10.5k+')).toBeInTheDocument()
 
     await user.click(strButton)
     expect(strButton).toHaveAttribute('aria-expanded', 'false')
   })
 
-  it('shows the blend note for CON instead of raw bands (FR-030)', async () => {
+  it('breaks CON into a range bar per ingredient - age and streak (FR-030)', async () => {
     const user = userEvent.setup()
     render(<CharacterSheet sheet={sampleSheet} />)
     await user.click(screen.getByRole('button', { name: /^CON/ }))
-    expect(screen.getByText(/blends account age and streak/i)).toBeInTheDocument()
+    // two component tracks with their own captions, not a bare "blends…" note
+    expect(screen.getByText(/account age in days/i)).toBeInTheDocument()
+    expect(screen.getByText(/longest streak in days/i)).toBeInTheDocument()
+    expect(screen.queryByText(/blends account age and streak/i)).toBeNull()
   })
 
   it('renders a hardened avatar img for a safe CDN url', () => {
@@ -81,7 +85,7 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByLabelText('beyond measure')).toHaveTextContent('∞')
     // a mega-account is still a valid, fully-rendered sheet with a class and level
     expect(screen.getByText('Wizard')).toBeInTheDocument()
-    expect(screen.getByLabelText(/level 19/i)).toBeInTheDocument()
+    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('19')
   })
 
   it('renders an unmeasurable stat as beyond-measure, not the Common sentinel (FR-017)', () => {
@@ -101,5 +105,32 @@ describe('CharacterSheet (FE-10)', () => {
     }
     render(<CharacterSheet sheet={eternalSheet} />)
     expect(screen.getByText(/eternal streak/i)).toBeInTheDocument()
+  })
+
+  it("renders the subject's bio when present", () => {
+    render(<CharacterSheet sheet={sampleSheet} />)
+    expect(screen.getByText('Professional cat. Herder of octopodes.')).toBeInTheDocument()
+    expect(screen.queryByText(/no bio found/i)).toBeNull()
+  })
+
+  it('shows the friendly empty state when there is no bio', () => {
+    // unmeasurableSheet has bio: null
+    render(<CharacterSheet sheet={unmeasurableSheet} />)
+    expect(screen.getByText('No bio found: maybe one day..')).toBeInTheDocument()
+  })
+
+  it('treats a blank/whitespace bio as no bio', () => {
+    render(<CharacterSheet sheet={{ ...sampleSheet, bio: '   ' }} />)
+    expect(screen.getByText('No bio found: maybe one day..')).toBeInTheDocument()
+  })
+
+  it('links to the subject\'s GitHub profile, safely, in a new tab', () => {
+    render(<CharacterSheet sheet={sampleSheet} />)
+    const link = screen.getByRole('link', { name: /view @octocat on github/i })
+    expect(link).toHaveAttribute('href', 'https://github.com/octocat')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
+    expect(within(link).getByText(/view on github/i)).toBeInTheDocument()
   })
 })

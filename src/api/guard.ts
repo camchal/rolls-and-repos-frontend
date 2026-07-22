@@ -1,12 +1,12 @@
-// FE-5 — runtime shape guard for the 200 body (SEC-021, FR-040).
+// FE-5 - runtime shape guard for the 200 body (SEC-021, FR-040).
 //
 // GitHub's data is untrusted upstream and the network is hostile; a 200 with the
 // wrong shape must degrade to a friendly error, never a render crash. This guard
 // validates every field, coerces the number|string integers into numbers, and
-// throws ApiError('malformed') on any deviation — the hook maps that to a message.
+// throws ApiError('malformed') on any deviation - the hook maps that to a message.
 
 import { ApiError } from './client'
-import type { AbilityScore, CharacterSheet } from './model'
+import type { AbilityComponent, AbilityScore, CharacterSheet } from './model'
 
 function isObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v)
@@ -27,6 +27,13 @@ function toInt(v: unknown): number | null {
 
 function toStr(v: unknown): string | null {
   return typeof v === 'string' ? v : null
+}
+
+/** An optional additive string: absent/null ⇒ null; a string ⇒ itself; any other type is malformed. */
+function toOptionalStr(v: unknown): string | null {
+  if (v === undefined || v === null) return null
+  if (typeof v === 'string') return v
+  return malformed()
 }
 
 /** An optional additive boolean flag: absent ⇒ false; a boolean ⇒ itself; any other type is malformed. */
@@ -50,6 +57,21 @@ function malformed(): never {
   throw new ApiError('malformed', 'The character sheet was in an unexpected format.')
 }
 
+/** An optional additive array of blended-ability ingredients: absent/null ⇒ undefined;
+ *  otherwise every entry must have a metric, an integer value, and an integer band array. */
+function toOptionalComponents(v: unknown): AbilityComponent[] | undefined {
+  if (v === undefined || v === null) return undefined
+  if (!Array.isArray(v)) return malformed()
+  return v.map((raw) => {
+    if (!isObject(raw)) malformed()
+    const metric = toStr(raw.metric)
+    const value = toInt(raw.value)
+    const thresholds = toOptionalIntArray(raw.tierValueThresholds)
+    if (metric === null || value === null || thresholds === undefined) malformed()
+    return { metric, value, tierValueThresholds: thresholds }
+  })
+}
+
 function parseAbility(v: unknown): AbilityScore {
   if (!isObject(v)) malformed()
   const ability = toStr(v.ability)
@@ -61,6 +83,7 @@ function parseAbility(v: unknown): AbilityScore {
   const partial = toOptionalBool(v.partial)
   const eternal = toOptionalBool(v.eternal)
   const tierValueThresholds = toOptionalIntArray(v.tierValueThresholds)
+  const components = toOptionalComponents(v.components)
   if (
     ability === null ||
     value === null ||
@@ -80,6 +103,7 @@ function parseAbility(v: unknown): AbilityScore {
     partial,
     eternal,
     tierValueThresholds,
+    components,
   }
 }
 
@@ -98,6 +122,7 @@ export function parseCharacterSheet(data: unknown): CharacterSheet {
   const overallRank = toInt(data.overallRank)
   const calibrationVersion = toStr(data.calibrationVersion)
   const rankVersion = toStr(data.rankVersion)
+  const bio = toOptionalStr(data.bio)
   const rawAbilities = data.abilities
 
   if (
@@ -124,5 +149,6 @@ export function parseCharacterSheet(data: unknown): CharacterSheet {
     overallRank,
     calibrationVersion,
     rankVersion,
+    bio,
   }
 }

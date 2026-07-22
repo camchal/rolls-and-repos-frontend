@@ -1,4 +1,4 @@
-// FE-12 — the interactive lookup page (FR-001). Form + live result states; a
+// FE-12 - the interactive lookup page (FR-001). Form + live result states; a
 // successful lookup exposes a shareable link (FR-032). Anonymous, no auth (NFR-009).
 
 import { useState } from 'react'
@@ -28,7 +28,7 @@ export function HomePage({ initialUsername = '' }: HomePageProps) {
   return (
     <div className="flex flex-col gap-6">
       {import.meta.env.DEV && <DevScenarioPicker onSelect={handleSubmit} />}
-      <p className="text-slate-300">
+      <p className="chrome-prompt">
         Enter a GitHub username to roll their D&amp;D character sheet.
       </p>
       <UsernameForm onSubmit={handleSubmit} isPending={isFetching && username.length > 0} />

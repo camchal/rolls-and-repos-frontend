@@ -8,7 +8,10 @@ export const sampleSheet: CharacterSheet = {
   abilities: [
     { ability: 'STR', value: 12, drivingMetric: 'Contributions', explanation: '900 contributions in the last year', tierIndex: 2, tierValueThresholds: [0, 100, 260, 600, 1900, 10500] },
     { ability: 'DEX', value: 9, drivingMetric: 'Languages', explanation: '4 primary languages', tierIndex: 1, tierValueThresholds: [0, 2, 5, 11, 21, 44] },
-    { ability: 'CON', value: 14, drivingMetric: 'AgeAndStreak', explanation: '8 years, 30-day streak', tierIndex: 3 }, // blend: no bands
+    { ability: 'CON', value: 14, drivingMetric: 'AccountAgeDays', explanation: '8 years, 30-day streak', tierIndex: 3, components: [ // blend: per-ingredient bands
+      { metric: 'AccountAgeDays', value: 2920, tierValueThresholds: [0, 16, 106, 684, 4424, 28578] },
+      { metric: 'LongestStreakDays', value: 30, tierValueThresholds: [0, 5, 15, 47, 141, 424] },
+    ] },
     { ability: 'INT', value: 17, drivingMetric: 'StarsTop100', explanation: '12,400 stars across top repos', tierIndex: 4, tierValueThresholds: [0, 4, 11, 28, 78, 250] },
     { ability: 'WIS', value: 11, drivingMetric: 'ReviewsIssues', explanation: '320 PRs, reviews and issues', tierIndex: 2, tierValueThresholds: [0, 30, 90, 260, 800, 2100] },
     { ability: 'CHA', value: 20, drivingMetric: 'Followers', explanation: '9,000 followers', tierIndex: 5, tierValueThresholds: [0, 2, 5, 12, 34, 110] },
@@ -18,6 +21,7 @@ export const sampleSheet: CharacterSheet = {
   overallRank: 5, // tier of the highest ability (CHA)
   calibrationVersion: 'v0-uncalibrated',
   rankVersion: 'v0',
+  bio: 'Professional cat. Herder of octopodes.',
 }
 
 /**
@@ -31,7 +35,9 @@ export const unmeasurableSheet: CharacterSheet = {
   abilities: [
     { ability: 'STR', value: 19, drivingMetric: 'Contributions', explanation: '5,000 contributions in the last year.', tierIndex: 4 },
     { ability: 'DEX', value: 19, drivingMetric: 'DistinctLanguages', explanation: '12 distinct primary languages used.', tierIndex: 4 },
-    { ability: 'CON', value: 20, drivingMetric: 'AccountAgeDays', explanation: "5,000 days on GitHub; the contribution streak is beyond GitHub's measurement limit, so Constitution is from account age alone.", tierIndex: 5, partial: true },
+    { ability: 'CON', value: 20, drivingMetric: 'AccountAgeDays', explanation: "5,000 days on GitHub; the contribution streak is beyond GitHub's measurement limit, so Constitution is from account age alone.", tierIndex: 5, partial: true, components: [ // partial: age only, no streak
+      { metric: 'AccountAgeDays', value: 5000, tierValueThresholds: [0, 16, 106, 684, 4424, 28578] },
+    ] },
     { ability: 'INT', value: 20, drivingMetric: 'StarsTop100', explanation: '45,000 stars across the top 100 starred repos.', tierIndex: 5 },
     { ability: 'WIS', value: 3, drivingMetric: 'Engagement', explanation: "Pull requests, reviews, and issues are beyond GitHub's measurement limit for this account.", tierIndex: 0, unmeasurable: true },
     { ability: 'CHA', value: 20, drivingMetric: 'Followers', explanation: '22,000 followers.', tierIndex: 5 },
@@ -41,4 +47,5 @@ export const unmeasurableSheet: CharacterSheet = {
   overallRank: 5,
   calibrationVersion: 'v0-uncalibrated',
   rankVersion: 'v0',
+  bio: null, // no bio → exercises the "No bio found: maybe one day.." empty state
 }

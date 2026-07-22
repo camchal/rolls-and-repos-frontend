@@ -1,49 +1,96 @@
 # Rolls & Repos - Frontend
 
-React 19 + TypeScript SPA (Vite, Tailwind, TanStack Query). A **thin presenter**:
-it calls the backend's `GET /api/character/{username}` and renders the returned
-character-sheet JSON. It holds **no secrets** and performs **no derivation** -
-the single source of truth lives in the backend Domain.
+> Turn a public GitHub profile into a D&D character sheet. Type a username, get six
+> ability scores, a class, and a level - each derived transparently from public
+> developer activity.
 
-## Specs & decisions live in the backend repo
-This project is spec-driven. The constitution, requirements, architecture,
-security threat model, and ADRs are the **system of record** and live in the
-**backend repository** (`rolls-and-repos-backend`). Read those before building.
+<!-- Drop a GIF of a live lookup here. This is the single most important thing on the page. -->
+<p align="center">
+  <img src="docs/media/demo.gif" alt="Looking up a GitHub profile and rendering its character sheet" width="720">
+</p>
 
-## Security notes (see backend `security.md`)
-- No secrets in this repo, ever. Only non-secret `VITE_`-prefixed config; `.env*` is gitignored.
-- No `dangerouslySetInnerHTML`; GitHub-supplied strings are rendered as escaped text.
-- Avatar/links pass a `https:`-only `safeUrl()` check; strict CSP in production.
+<!-- Once deployed: -->
+**Live demo →** _coming soon_
 
-## Local development
+![React 19](https://img.shields.io/badge/React-19-149ECA)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8)
+![Vitest](https://img.shields.io/badge/tested-Vitest-6E9F18)
+
+The companion **[rolls-and-repos-backend](../rolls-and-repos-backend)** does all the
+derivation and holds the specs, architecture, and threat model. This repo is the face of it.
+
+## The sheet
+
+<!-- A few stills of different results tell the story fast. Swap in real screenshots. -->
+| A high-level wizard | A fresh Level 1 | The ∞ mega-account |
+|:---:|:---:|:---:|
+| ![](docs/media/sheet-wizard.png) | ![](docs/media/sheet-level1.png) | ![](docs/media/sheet-infinity.png) |
+
+Every stat on the sheet is explainable: the UI can name the metric that drove each
+score, so the number never feels arbitrary. Low-activity accounts render a valid
+Level 1 character, never an error.
+
+## Highlights
+
+- **Thin, honest presenter.** No secrets, no derivation. It calls
+  `GET /api/character/{username}` and renders the returned JSON. The single source of
+  truth lives in the backend Domain.
+- **Every result state is designed.** Each character class, zero-activity, maxed,
+  the ∞/partial mega-account, plus loading and every error/malformed state.
+- **Dev preview harness.** A dev-only picker drives fake data for every result type
+  through the real client → shape-guard → render path - no backend needed. Deep-linkable
+  via `?u=@mock:<scenario>`. It is tree-shaken out of production, and a build check
+  fails if any mock content reaches `dist/`.
+- **Contract-locked types.** `src/api/types.ts` is generated from the backend's
+  published OpenAPI contract; CI fails on any drift.
+- **Security-conscious rendering.** No `dangerouslySetInnerHTML`; GitHub strings render
+  as escaped text; avatar/links pass an `https:`-only `safeUrl()` check; strict CSP in
+  production.
+
+## Tech stack
+
+React 19 · TypeScript · Vite · Tailwind CSS · TanStack Query · Vitest + React Testing
+Library · ESLint (`react/no-danger` + `jsx-a11y` fail the build).
+
+## Running locally
+
 ```bash
-npm ci          # install from the committed lockfile
-npm run dev      # Vite dev server
-npm test         # Vitest + React Testing Library
-npm run lint      # ESLint (react/no-danger + jsx-a11y fail the build)
+npm ci            # install from the committed lockfile
+npm run dev       # Vite dev server
+npm test          # Vitest + React Testing Library
+npm run lint      # ESLint
 npm run typecheck # tsc, no emit
 npm run build     # production bundle (no source maps)
 ```
-Set `VITE_API_BASE_URL` (see `.env.example`) to point at the backend; empty means
-same origin.
 
-## Dev tools - mock data service
-In **dev mode only**, a "🧪 Dev preview" dropdown appears above the lookup form. It
-serves fake data for every result type (each character class, zero-activity, maxed,
-the ∞/partial mega-account, plus loading and every error/malformed state) through the
-real client → shape-guard → render path - no backend needed. You can also deep-link a
-scenario: `?u=@mock:<scenario>` (e.g. `?u=@mock:unmeasurable`).
+Set `VITE_API_BASE_URL` (see `.env.example`) to point at the backend; empty means same
+origin. Only non-secret `VITE_`-prefixed config is used, and `.env*` is gitignored.
 
-The mock module (`src/dev/`) is reached only behind `import.meta.env.DEV`, so it and all
-of its fake data are **tree-shaken out of the production bundle**; `scripts/check-bundle.sh`
-fails the build if any dev-mock content appears in `dist/`.
+### Dev preview & mock data
 
-## Contract types
-`src/api/types.ts` is generated from the backend's published OpenAPI contract,
-vendored here as `contract/openapi.v1.json`. Never hand-edit either:
-- `npm run sync:contract` - refresh the vendored contract from the sibling backend repo.
-- `npm run gen:types` - regenerate `types.ts` from the vendored contract.
-CI fails on any drift between the contract and the committed types.
+In dev mode a "🧪 Dev preview" dropdown appears above the lookup form and serves fake
+data for every result type through the real render path. Deep-link a scenario with
+`?u=@mock:<scenario>` (e.g. `?u=@mock:unmeasurable`). The mock module (`src/dev/`) is
+reached only behind `import.meta.env.DEV`; `scripts/check-bundle.sh` fails the build if
+any dev-mock content appears in `dist/`.
 
-## Status
-Phase 7 (frontend) in progress - see the backend `tasks.md` for the build order (FE-1…16).
+### Regenerating contract types
+
+`contract/openapi.v1.json` is the backend's OpenAPI contract, vendored here. Never
+hand-edit it or `types.ts`:
+
+```bash
+npm run sync:contract  # refresh the vendored contract from the sibling backend repo
+npm run gen:types      # regenerate types.ts from the vendored contract
+```
+
+## Companion repo
+
+The **[backend](../rolls-and-repos-backend)** holds the derivation engine and the full
+spec-driven story: constitution, requirements, architecture, ADRs, and threat model.
+
+## License
+
+_TODO: add a LICENSE file before making this repo public._

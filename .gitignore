@@ -28,3 +28,8 @@ coverage/
 # Raw 1024px sprite generations from scripts/gen-sprites.mjs. Baked/committed
 # sprites live under public/sprites/; the raw source stays out of git.
 art/raw/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example

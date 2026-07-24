@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "npm run build && wrangler dev",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.node.json",
     "test": "vitest run",
@@ -17,7 +17,8 @@
     "bake:sprites": "node scripts/bake-sprites.mjs",
     "sync:contract": "bash scripts/sync-contract.sh",
     "gen:types": "openapi-typescript contract/openapi.v1.json -o src/api/types.ts",
-    "check:bundle": "bash scripts/check-bundle.sh"
+    "check:bundle": "bash scripts/check-bundle.sh",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.101.2",
@@ -25,6 +26,7 @@
     "react-dom": "^19.2.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.47.0",
     "@eslint/js": "^9.39.5",
     "@tailwindcss/vite": "^4.3.3",
     "@testing-library/jest-dom": "^6.9.1",
@@ -48,7 +50,8 @@
     "typescript": "~5.9",
     "typescript-eslint": "^8.64.0",
     "vite": "^8.1.5",
-    "vitest": "^4.1.10"
+    "vitest": "^4.1.10",
+    "wrangler": "^4.114.0"
   },
   "overrides": {
     "js-yaml": "^4.3.0"

@@ -29,8 +29,9 @@ export function setQuery(params: Record<string, string>): void {
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 
-/** Absolute, shareable read-only URL for a username (FR-032). */
+/** Absolute, shareable URL for a username (FR-032). Opens the interactive home page
+ *  with the name pre-filled and summoned (legacy ?view=share links land there too). */
 export function shareUrl(username: string): string {
-  const params = new URLSearchParams({ u: username, view: 'share' })
+  const params = new URLSearchParams({ u: username })
   return `${window.location.origin}${window.location.pathname}?${params.toString()}`
 }

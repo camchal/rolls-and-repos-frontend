@@ -1,0 +1,708 @@
+/* The Crypt of Commits character sheet (docs/crypt-redesign.md) - the tomb slab.
+ *
+ * Replaces the old heraldry look wholesale. The sheet is a carved stone tomb-slab:
+ * pixel-art frame border, gargoyle bookends, an arched avatar niche, a wax-seal rank
+ * medallion, the summoning-circle hex-radar, and six reliquary plaques.
+ *
+ * All presentation is class-based (no inline style attributes, SEC-018) so the strict
+ * CSP stays style-src 'self'. Tier colour comes from the rank-theme variables
+ * (--rank-accent / --rank-glow, rankTheme.css). Motion is gated behind
+ * prefers-reduced-motion (NFR-007). Sprites are baked, same-origin PNGs under
+ * /public/sprites (img-src 'self'); image-rendering: pixelated keeps them crisp. */
+
+/* --- The slab ------------------------------------------------------------- */
+
+.crypt {
+  position: relative;
+  margin-top: 2.2rem;
+  padding: 1.6rem 1.4rem 1.4rem;
+  color: var(--crypt-bone);
+  background:
+    linear-gradient(180deg, var(--crypt-slab-2), var(--crypt-slab) 30%, var(--crypt-slab) 75%, #101018);
+  background-clip: padding-box;
+  border: 22px solid transparent;
+  border-image: url('/sprites/frame.png') 44 / 22px / 0 round;
+  image-rendering: pixelated;
+}
+
+/* Cobwebs tucked into the slab's top corners. */
+.crypt::before,
+.crypt::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 84px;
+  height: 90px;
+  background: url('/sprites/cobweb.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  opacity: 0.55;
+  pointer-events: none;
+}
+.crypt::before { left: -6px; }
+.crypt::after { right: -6px; transform: scaleX(-1); }
+
+/* Gargoyle bookends perched on the frame. */
+.crypt__gargoyle {
+  position: absolute;
+  top: -58px;
+  width: 64px;
+  height: 64px;
+  background: url('/sprites/gargoyle.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.crypt__gargoyle--left { left: 6px; }
+.crypt__gargoyle--right { right: 6px; transform: scaleX(-1); }
+
+/* --- Header: niche portrait, carved login, badges, stat trio --------------- */
+
+/* Mobile: centered gravestone-cameo (wreath over carved name). Desktop (>=720px):
+ * the wreath sits LEFT, larger, with name + badges + trio in a column to its right. */
+.crypt__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Vertical rhythm comes from per-element margins (login/badges/trio below) so the
+   * badges row can tuck tight under the name when present. */
+  gap: 0;
+}
+.crypt__identity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 720px) {
+  .crypt__header {
+    flex-direction: row;
+    align-items: center;
+    gap: 2rem;
+  }
+  .crypt__identity {
+    align-items: flex-start;
+    text-align: left;
+    flex: 1;
+  }
+}
+
+/* The bone-wreath medallion: the round avatar seated INTO the slab inside the woven
+ * bone wreath sprite (bone-ring.png, 200px native, inner opening ~112px wide but
+ * ~79px tall where the three skulls lean in). The avatar is sized so the skulls
+ * overlap the photo edge (marrying pixel art to the hi-res photo) while the side
+ * gaps show the dark recess socket. A rank-glow halo behind gives the summoning's
+ * verdict colour (via --rank-glow from the overall tier class on the section).
+ * Mobile shows the wreath at 148px; >=720px it grows to its 200px native size. */
+.crypt__medallion {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  margin: 0.25rem auto 0;
+  isolation: isolate;
+}
+/* Dark recess socket behind the photo (fills the wreath's uneven inner gaps, and
+ * backs transparent avatars + the fallback initial). */
+.crypt__medallion::before {
+  content: '';
+  position: absolute;
+  inset: 31px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #16161f, var(--crypt-edge-sh) 75%);
+}
+/* Rank-glow halo behind the medallion. */
+.crypt__medallion::after {
+  content: '';
+  position: absolute;
+  inset: -14px;
+  border-radius: 50%;
+  z-index: -1;
+  background: radial-gradient(circle, var(--rank-glow, transparent) 0%, transparent 62%);
+  opacity: 0.22;
+}
+.crypt__medallion img,
+.crypt__medallion [role='img'] {
+  position: absolute;
+  inset: 39px;
+  width: 70px;
+  height: 70px;
+  z-index: 1;
+}
+@media (min-width: 720px) {
+  .crypt__medallion {
+    width: 200px;
+    height: 200px;
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  .crypt__medallion::before { inset: 42px; }
+  .crypt__medallion img,
+  .crypt__medallion [role='img'] {
+    inset: 52px;
+    width: 96px;
+    height: 96px;
+  }
+}
+/* Torch-lit tone-down so a vivid photo doesn't read as pasted-on. */
+.crypt__medallion img {
+  filter: saturate(0.82) brightness(0.96);
+}
+/* The fallback initial disc, restyled for the crypt: bone initial on the recess. */
+.crypt__medallion [role='img'] {
+  background: transparent;
+  border-radius: 50%;
+  font-family: var(--crypt-pixel);
+  font-size: 2rem;
+  color: var(--crypt-bone);
+}
+/* Inset rim that seats the photo into the socket. */
+.crypt__medallion-shade {
+  position: absolute;
+  inset: 39px;
+  border-radius: 50%;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px var(--crypt-edge-sh),
+    inset 0 3px 8px rgba(8, 8, 11, 0.65);
+}
+@media (min-width: 720px) {
+  .crypt__medallion-shade { inset: 52px; }
+}
+.crypt__wreath {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: url('/sprites/bone-ring.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Soul-light breathing: the halo swells and settles like candlelight, echoing the
+   * rank-seal pulse (same glow variable, slower period). */
+  .crypt__medallion::after { animation: crypt-soul-breathe 4.8s ease-in-out infinite; }
+  @keyframes crypt-soul-breathe {
+    0%, 100% { opacity: 0.16; }
+    50% { opacity: 0.3; }
+  }
+}
+
+/* Name + GitHub chip on one line; centered in cameo mode, left in the split header. */
+.crypt__name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.75rem;
+  max-width: 100%;
+}
+@media (min-width: 720px) {
+  .crypt__name-row { justify-content: flex-start; margin-top: 0; }
+}
+
+/* The banner GitHub chip: the subject's REAL GitHub profile, arrow = new tab. */
+.crypt__gh-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.5rem;
+  color: var(--crypt-bone);
+  background: linear-gradient(180deg, var(--crypt-slab-2), var(--crypt-slab));
+  border: 1px solid var(--crypt-edge-hi);
+  border-radius: 3px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.crypt__gh-profile:hover,
+.crypt__gh-profile:focus-visible {
+  border-color: var(--crypt-spectral);
+  box-shadow: 0 0 12px -3px var(--crypt-spectral);
+}
+.crypt__gh-profile:focus-visible {
+  outline: 2px solid var(--crypt-spectral);
+  outline-offset: 2px;
+}
+.crypt__gh-arrow {
+  font-family: var(--crypt-pixel);
+  font-size: 0.72rem;
+  color: var(--crypt-necro-stroke);
+}
+
+.crypt__login {
+  margin: 0;
+  font-family: var(--crypt-pixel);
+  font-size: clamp(1.6rem, 6vw, 2.25rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--crypt-bone);
+  /* Carved into the stone: dark drop + a thin raised highlight. */
+  text-shadow: 0 2px 0 var(--crypt-edge-sh), 0 -1px 0 rgba(51, 51, 63, 0.9);
+  overflow-wrap: anywhere;
+}
+.crypt__at { color: var(--crypt-bone-dim); font-size: 0.8em; }
+
+/* Spectral sigil badges (Beyond Measure / Eternal Streak). */
+.crypt__badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+@media (min-width: 720px) {
+  .crypt__badges { justify-content: flex-start; }
+}
+.crypt__badge {
+  font-family: var(--crypt-pixel);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  padding: 0.28rem 0.66rem;
+  color: #e879f9;
+  background: rgba(76, 29, 149, 0.32);
+  border: 1px solid rgba(232, 121, 249, 0.55);
+  border-radius: 2px;
+  text-shadow: 0 0 8px rgba(232, 121, 249, 0.55);
+}
+.crypt__badge--eternal {
+  color: var(--crypt-necro-stroke);
+  background: rgba(20, 83, 45, 0.3);
+  border-color: rgba(95, 224, 138, 0.5);
+  text-shadow: 0 0 8px rgba(57, 255, 136, 0.45);
+}
+
+/* The Class / Level / Rank trio: three carved stone plates. Centered column mode
+ * hugs the center axis; in the desktop split header it left-aligns under the name. */
+.crypt__trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+  width: 100%;
+  max-width: 620px;
+  margin: 1.1rem auto 0;
+}
+@media (min-width: 720px) {
+  .crypt__trio { margin: 1rem 0 0; }
+}
+@media (min-width: 561px) {
+  .crypt__stat { justify-content: center; }
+}
+/* Narrow screens: plates stack centered and hug their content instead of
+ * stretching edge to edge. */
+@media (max-width: 560px) {
+  .crypt__trio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .crypt__stat {
+    width: fit-content;
+    min-width: 230px;
+    max-width: 100%;
+    justify-content: flex-start;
+    padding: 0.5rem 1.2rem;
+  }
+}
+
+.crypt__stat {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  background: linear-gradient(180deg, var(--crypt-slab-2), var(--crypt-slab));
+  border: 1px solid var(--rank-accent, var(--crypt-edge-hi));
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 var(--crypt-edge-hi),
+    inset 0 -2px 0 var(--crypt-edge-sh),
+    0 0 16px -8px var(--rank-glow, transparent);
+}
+.crypt__stat-label {
+  display: block;
+  font-family: var(--crypt-pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--crypt-bone-dim);
+}
+.crypt__stat-value {
+  display: block;
+  font-family: var(--crypt-pixel);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--crypt-bone);
+  text-shadow: 0 2px 0 var(--crypt-edge-sh);
+}
+.crypt__stat-value--text { font-size: 1.05rem; }
+
+/* Class: a rune torch in the class's signature colour (ported per-class hues). */
+.crypt__stat--class { --cls: var(--crypt-bone-dim); border-color: var(--cls); }
+.crypt__stat--class[data-class='Fighter']   { --cls: #d85f63; }
+.crypt__stat--class[data-class='Rogue']     { --cls: #46b985; }
+.crypt__stat--class[data-class='Barbarian'] { --cls: #e6923f; }
+.crypt__stat--class[data-class='Wizard']    { --cls: #8b7ff0; }
+.crypt__stat--class[data-class='Cleric']    { --cls: #edc75a; }
+.crypt__stat--class[data-class='Bard']      { --cls: #d873b0; }
+.crypt__stat--class { box-shadow: inset 0 1px 0 var(--crypt-edge-hi), inset 0 -2px 0 var(--crypt-edge-sh), 0 0 16px -8px var(--cls); }
+.crypt__stat--class .crypt__rune { color: var(--cls); filter: drop-shadow(0 0 6px var(--cls)); }
+.crypt__stat--class .crypt__stat-label { color: var(--cls); }
+
+.crypt__rune {
+  font-size: 1.1rem;
+  color: var(--rank-glow, var(--crypt-bone-dim));
+  filter: drop-shadow(0 0 6px var(--rank-glow, transparent));
+}
+
+/* Rank: the wax-seal medallion, glowing in the overall tier's gem colour. */
+.crypt__seal {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 54px;
+  background: url('/sprites/wax-seal.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px var(--rank-glow, transparent));
+}
+.crypt__stat--rank .crypt__stat-value--text { color: var(--rank-glow); text-shadow: 0 1px 0 var(--crypt-edge-sh); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .crypt__stat--rank .crypt__seal { animation: crypt-seal-pulse 3.2s ease-in-out infinite; }
+  @keyframes crypt-seal-pulse {
+    0%, 100% { filter: drop-shadow(0 0 6px var(--rank-glow, transparent)); }
+    50% { filter: drop-shadow(0 0 13px var(--rank-glow, transparent)); }
+  }
+}
+
+/* --- Epitaph (bio) --------------------------------------------------------- */
+
+.crypt__bio {
+  margin: 1.2rem auto 0;
+  max-width: 46ch;
+  text-align: center;
+  font-family: var(--crypt-sans);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--crypt-bone);
+  overflow-wrap: anywhere;
+}
+.crypt__bio::before { content: '\2726\00a0\00a0'; color: var(--crypt-bone-dim); font-style: normal; }
+.crypt__bio::after { content: '\00a0\00a0\2726'; color: var(--crypt-bone-dim); font-style: normal; }
+.crypt__bio--empty { color: var(--crypt-bone-dim); }
+
+/* --- The summoning circle (hex radar) -------------------------------------- */
+
+.crypt-radar {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.6rem;
+}
+.crypt-radar svg {
+  width: min(340px, 88vw);
+  height: auto;
+}
+
+.crypt-radar__ring {
+  fill: none;
+  stroke: var(--crypt-edge-hi);
+  stroke-width: 1;
+  opacity: 0.65;
+}
+.crypt-radar__ring--outer {
+  stroke: var(--crypt-necro-stroke);
+  opacity: 0.35;
+}
+.crypt-radar__spoke {
+  stroke: var(--crypt-edge-hi);
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.crypt-radar__poly {
+  fill: rgba(57, 255, 136, 0.13);
+  stroke: var(--crypt-ember);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgba(57, 255, 136, 0.4));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crypt-radar__poly {
+    stroke-dasharray: 1;
+    animation: crypt-radar-draw 1.2s ease-out both;
+  }
+  @keyframes crypt-radar-draw {
+    from { stroke-dashoffset: 1; fill-opacity: 0; }
+    to { stroke-dashoffset: 0; fill-opacity: 1; }
+  }
+}
+
+.crypt-radar__label {
+  fill: var(--crypt-bone);
+  font-family: var(--crypt-pixel);
+  font-size: 14px;
+  letter-spacing: 0.05em;
+}
+
+.crypt-radar__vertex { cursor: pointer; pointer-events: all; }
+.crypt-radar__gem {
+  fill: var(--rank-accent);
+  stroke: var(--rank-glow);
+  stroke-width: 1.5;
+}
+.crypt-radar__vertex.is-active .crypt-radar__gem,
+.crypt-radar__vertex:hover .crypt-radar__gem {
+  filter: drop-shadow(0 0 7px var(--rank-glow));
+}
+
+/* Beyond Measure vertex: a spectral, pulsing infinity gem (FR-017). */
+.crypt-radar__inf {
+  fill: #e879f9;
+  font-family: var(--crypt-pixel);
+  font-size: 22px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  filter: drop-shadow(0 0 6px rgba(232, 121, 249, 0.7));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .crypt-radar__inf { animation: crypt-inf-pulse 2.4s ease-in-out infinite; }
+  @keyframes crypt-inf-pulse {
+    0%, 100% { opacity: 0.75; }
+    50% { opacity: 1; }
+  }
+}
+
+/* Eternal streak vertex: a small soul-loop above the gem (FR-019). */
+.crypt-radar__eternal {
+  fill: none;
+  stroke: var(--crypt-necro-stroke);
+  stroke-width: 1.5;
+}
+/* Partial vertex: a crack across the gem (FR-018). */
+.crypt-radar__crack {
+  stroke: var(--crypt-edge-sh);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* --- Reliquary plaques (the six abilities) --------------------------------- */
+
+/* Deterministic two-column grid above 560px (one below) so the plaques form stable
+ * PAIRS: expanding one expands its row-mate too (CharacterSheet pairs on the same
+ * breakpoint via matchMedia), so a row never shows one tall card next to a stretched
+ * empty one. */
+.crypt__stats {
+  list-style: none;
+  margin: 1.4rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+}
+@media (max-width: 560px) {
+  .crypt__stats { grid-template-columns: 1fr; }
+}
+
+.crypt__panel {
+  position: relative;
+  background: linear-gradient(180deg, var(--crypt-slab-2), var(--crypt-slab));
+  border: 1px solid var(--rank-accent);
+  border-radius: 3px;
+  box-shadow:
+    inset 0 1px 0 var(--crypt-edge-hi),
+    inset 0 -2px 0 var(--crypt-edge-sh),
+    0 0 18px -10px var(--rank-glow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.crypt__panel.is-lit,
+.crypt__panel.is-open {
+  border-color: var(--rank-glow);
+  box-shadow:
+    inset 0 1px 0 var(--crypt-edge-hi),
+    inset 0 -2px 0 var(--crypt-edge-sh),
+    0 0 18px -4px var(--rank-glow);
+}
+
+/* The gemstone set into the plaque's top edge. */
+.crypt__gem {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: var(--rank-accent);
+  border: 1px solid var(--rank-glow);
+  transform: rotate(45deg);
+  box-shadow: 0 0 8px -1px var(--rank-glow);
+  pointer-events: none;
+}
+
+.crypt__panel-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.9rem 0.9rem 0.7rem;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.crypt__panel-btn:focus-visible {
+  outline: 2px solid var(--crypt-spectral);
+  outline-offset: 2px;
+}
+
+.crypt__panel-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.crypt__code {
+  font-family: var(--crypt-pixel);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--crypt-bone);
+}
+.crypt__tier {
+  font-family: var(--crypt-pixel);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--rank-glow);
+  text-shadow: 0 1px 0 var(--crypt-edge-sh);
+}
+
+.crypt__value {
+  font-family: var(--crypt-pixel);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--crypt-bone);
+  text-shadow: 0 3px 0 var(--crypt-edge-sh);
+}
+.crypt__infinity { color: #e879f9; text-shadow: 0 0 12px rgba(232, 121, 249, 0.7); }
+
+.crypt__metric {
+  font-family: var(--crypt-pixel);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--crypt-bone-dim);
+}
+
+.crypt__flag {
+  align-self: flex-start;
+  font-family: var(--crypt-pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  padding: 0.14rem 0.45rem;
+  color: var(--crypt-necro-stroke);
+  border: 1px solid rgba(95, 224, 138, 0.5);
+  border-radius: 2px;
+}
+.crypt__flag--partial {
+  color: var(--crypt-bone-dim);
+  border-color: rgba(179, 172, 157, 0.5);
+}
+
+.crypt__explain {
+  font-family: var(--crypt-sans);
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: var(--crypt-bone);
+}
+
+.crypt__hint {
+  font-family: var(--crypt-pixel);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--crypt-bone-dim);
+}
+
+/* --- Tier range bars (click-to-expand, FR-030) ------------------------------ */
+
+.crypt__range {
+  padding: 0 0.9rem 0.9rem;
+}
+.crypt__range--multi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+.crypt__range-caption {
+  margin: 0 0 0.35rem;
+  font-family: var(--crypt-sans);
+  font-size: 0.78rem;
+  color: var(--crypt-bone-dim);
+}
+.crypt__range-track {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+}
+.crypt__range-seg {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-top: 0.9rem;
+}
+.crypt__range-fill {
+  display: block;
+  height: 7px;
+  background: var(--rank-accent);
+  border-radius: 1px;
+  opacity: 0.55;
+}
+.crypt__range-seg.is-current .crypt__range-fill {
+  opacity: 1;
+  box-shadow: 0 0 8px -1px var(--rank-glow);
+}
+.crypt__range-mark {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6rem;
+  color: var(--rank-glow);
+}
+.crypt__range-cap {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: var(--crypt-pixel);
+  font-size: 0.58rem;
+  letter-spacing: 0.03em;
+  color: var(--crypt-bone-dim);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Footer ----------------------------------------------------------------- */
+
+.crypt__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--crypt-edge-hi);
+}
+.crypt__gh-mark { flex: 0 0 auto; }
+
+.crypt__foot-meta {
+  font-family: var(--crypt-pixel);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  color: var(--crypt-bone-dim);
+}

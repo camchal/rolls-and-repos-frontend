@@ -9,7 +9,7 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByRole('heading', { name: 'octocat' })).toBeInTheDocument()
     expect(screen.getByText('Bard')).toBeInTheDocument()
     // Level is a stat card: "Level" label + its value
-    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('12')
+    expect(screen.getByText('Level').closest('.crypt__stat')).toHaveTextContent('12')
 
     // overallRank 5 → Mythic in the header (the CHA card also shows tier 5 by FR-051).
     const header = container.querySelector('header')
@@ -20,7 +20,8 @@ describe('CharacterSheet (FE-10)', () => {
     // each ability is now a toggle button that reveals its range bar
     expect(within(region).getAllByRole('button')).toHaveLength(6)
     for (const code of ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA']) {
-      expect(within(region).getByText(code)).toBeInTheDocument()
+      // the code appears on the plaque; the aria-hidden radar repeats it as an axis label
+      expect(within(region).getByText(code, { selector: '.crypt__code' })).toBeInTheDocument()
     }
   })
 
@@ -85,13 +86,13 @@ describe('CharacterSheet (FE-10)', () => {
     expect(screen.getByLabelText('beyond measure')).toHaveTextContent('∞')
     // a mega-account is still a valid, fully-rendered sheet with a class and level
     expect(screen.getByText('Wizard')).toBeInTheDocument()
-    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('19')
+    expect(screen.getByText('Level').closest('.crypt__stat')).toHaveTextContent('19')
   })
 
   it('renders an unmeasurable stat as beyond-measure, not the Common sentinel (FR-017)', () => {
     const { container } = render(<CharacterSheet sheet={unmeasurableSheet} />)
     // the unmeasurable WIS card takes the beyond-measure look, not its tier-0 sentinel
-    const wisCard = container.querySelector('.beyond-measure-card')
+    const wisCard = container.querySelector('li.beyond-measure-card')
     expect(wisCard).not.toBeNull()
     expect(within(wisCard as HTMLElement).getByText('WIS')).toBeInTheDocument()
     expect(within(wisCard as HTMLElement).getByText(/infinite/i)).toBeInTheDocument()
@@ -126,11 +127,12 @@ describe('CharacterSheet (FE-10)', () => {
 
   it('links to the subject\'s GitHub profile, safely, in a new tab', () => {
     render(<CharacterSheet sheet={sampleSheet} />)
+    // the banner chip next to the name; its accessible name spells out the new tab
     const link = screen.getByRole('link', { name: /view @octocat on github/i })
     expect(link).toHaveAttribute('href', 'https://github.com/octocat')
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'))
     expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'))
-    expect(within(link).getByText(/view on github/i)).toBeInTheDocument()
+    expect(link.querySelector('svg.crypt__gh-mark')).not.toBeNull()
   })
 })

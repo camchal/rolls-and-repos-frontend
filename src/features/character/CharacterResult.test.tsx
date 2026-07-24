@@ -29,7 +29,7 @@ describe('CharacterResult states (FE-15)', () => {
       }),
     )
     renderWithClient(<CharacterResult username="octocat" />)
-    expect(await screen.findByRole('status')).toHaveTextContent(/rolling the dice/i)
+    expect(await screen.findByRole('status')).toHaveTextContent(/summoning/i)
 
     resolve(jsonResponse(sampleSheet))
     expect(
@@ -41,7 +41,7 @@ describe('CharacterResult states (FE-15)', () => {
     fetchMock.mockResolvedValue(jsonResponse({ ...sampleSheet, level: 1 }))
     renderWithClient(<CharacterResult username="newbie" />)
     await screen.findByRole('region', { name: /character sheet for octocat/i })
-    expect(screen.getByText('Level').closest('.hrl__stat')).toHaveTextContent('1')
+    expect(screen.getByText('Level').closest('.crypt__stat')).toHaveTextContent('1')
   })
 
   it('shows a friendly retry message on 503 (FR-040)', async () => {

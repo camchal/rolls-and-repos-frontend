@@ -33,7 +33,7 @@ describe('character sheet XSS inertness (FE-15, SEC-015)', () => {
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('iframe')).toBeNull()
     // the only <svg> is our own aria-hidden GitHub mark - the payloads created none
-    container.querySelectorAll('svg').forEach((svg) => expect(svg).toHaveClass('hrl__gh-mark'))
+    container.querySelectorAll('svg').forEach((svg) => expect(svg).toHaveClass('crypt__gh-mark'))
     // the avatar is a placeholder (javascript: url rejected) and the bio's <img onerror>
     // payload is inert text, so there is no <img> at all
     expect(container.querySelectorAll('img')).toHaveLength(0)

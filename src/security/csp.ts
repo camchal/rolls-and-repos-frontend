@@ -55,6 +55,12 @@ export function headersFile(apiOrigin?: string): string {
     '  Referrer-Policy: no-referrer',
     '  X-Frame-Options: DENY',
     '  Cross-Origin-Opener-Policy: same-origin',
+    // SEC: force HTTPS for two years incl. subdomains (Cloudflare terminates TLS but
+    // does not add HSTS unless told to). Guards against first-visit SSL-strip/downgrade.
+    '  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload',
+    // SEC: the app needs no powerful browser features - deny them all so a future
+    // injection (or embedded frame) cannot reach geolocation, camera, mic, etc.
+    '  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=()',
     '',
   ].join('\n')
 }

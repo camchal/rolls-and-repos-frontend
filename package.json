@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
+    "gen:sprites": "node scripts/gen-sprites.mjs && node scripts/bake-sprites.mjs",
+    "bake:sprites": "node scripts/bake-sprites.mjs",
     "sync:contract": "bash scripts/sync-contract.sh",
     "gen:types": "openapi-typescript contract/openapi.v1.json -o src/api/types.ts",
     "check:bundle": "bash scripts/check-bundle.sh"

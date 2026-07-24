@@ -9,8 +9,8 @@ describe('url helpers (FE-12)', () => {
     window.history.replaceState(null, '', '/')
   })
 
-  it('builds an absolute, shareable read-only URL', () => {
-    expect(shareUrl('octocat')).toBe(`${window.location.origin}/?u=octocat&view=share`)
+  it('builds an absolute, shareable URL', () => {
+    expect(shareUrl('octocat')).toBe(`${window.location.origin}/?u=octocat`)
   })
 
   it('encodes special characters in the share URL', () => {

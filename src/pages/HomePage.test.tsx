@@ -25,14 +25,14 @@ describe('HomePage (FE-12)', () => {
     renderWithClient(<HomePage />)
 
     await user.type(screen.getByLabelText(/github username/i), 'octocat')
-    await user.click(screen.getByRole('button', { name: /roll character/i }))
+    await user.click(screen.getByRole('button', { name: /summon/i }))
 
     expect(
       await screen.findByRole('region', { name: /character sheet for octocat/i }),
     ).toBeInTheDocument()
 
     const share = screen.getByLabelText(/shareable link/i)
-    expect(share).toHaveValue(`${window.location.origin}/?u=octocat&view=share`)
+    expect(share).toHaveValue(`${window.location.origin}/?u=octocat`)
     expect(window.location.search).toContain('u=octocat') // bookmarkable
     // the rolled username is remembered as a clickable session recent
     expect(screen.getByRole('button', { name: 'octocat' })).toBeInTheDocument()
@@ -44,7 +44,7 @@ describe('HomePage (FE-12)', () => {
     renderWithClient(<HomePage />)
 
     await user.type(screen.getByLabelText(/github username/i), 'ghost')
-    await user.click(screen.getByRole('button', { name: /roll character/i }))
+    await user.click(screen.getByRole('button', { name: /summon/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't find/i)
   })

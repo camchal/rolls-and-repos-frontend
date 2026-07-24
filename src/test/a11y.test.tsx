@@ -40,7 +40,7 @@ describe('accessibility (FE-14, NFR-007)', () => {
     await expectNoViolations(container)
   })
 
-  it('the shared read-only view has no axe violations', async () => {
+  it('a legacy ?view=share link (now the interactive home) has no axe violations', async () => {
     window.history.replaceState(null, '', '/?u=octocat&view=share')
     const { container } = renderWithClient(<App />)
     await screen.findByRole('region', { name: /character sheet for octocat/i })

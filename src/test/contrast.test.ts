@@ -1,6 +1,6 @@
 // WCAG AA contrast is verified numerically here because jsdom has no layout engine
 // and cannot compute rendered colours (so axe's color-contrast rule is disabled in
-// the a11y test). These hexes MUST match the dark JRPG theme (rankTheme.css / index.css).
+// the a11y test). These hexes MUST match the crypt theme (rankTheme.css / index.css).
 
 function relativeLuminance(hex: string): number {
   const n = parseInt(hex.replace('#', ''), 16)
@@ -19,14 +19,15 @@ function contrastRatio(a: string, b: string): number {
 
 const WHITE = '#ffffff'
 // tierIndex 0..5 → --rank-accent from rankTheme.css (gem backgrounds, white text)
-const TIER_ACCENTS = ['#475569', '#0f766e', '#4338ca', '#9333ea', '#b45309', '#be123c']
+const TIER_ACCENTS = ['#57534e', '#3f6e4a', '#1d5d80', '#6b21c8', '#b45309', '#b41e2e']
 
-// Dark JRPG palette (index.css)
-const PANEL = '#1b2350' // window / card background
-const GOLD = '#e8c15a' // class banner + trim
-const INK = '#eef1ff' // body ink
-const INK_DIM = '#aab3e6' // secondary ink
-const CLASS_INK = '#1a1206' // dark text on the gold class banner
+// Crypt palette (index.css)
+const CAVERN = '#0b0b0f' // page background (cavern black)
+const SLAB = '#1d1d27' // raised stone slab / card background
+const BONE = '#e8e0cf' // body ink (bone / parchment)
+const BONE_DIM = '#b3ac9d' // secondary ink
+const EMBER = '#ff7a1a' // primary CTA (torch ember)
+const INK_ON_EMBER = '#140d05' // dark text on the ember CTA
 
 describe('WCAG AA contrast (FE-14, FR-054)', () => {
   it('white gem text clears 4.5:1 on every tier accent', () => {
@@ -35,17 +36,17 @@ describe('WCAG AA contrast (FE-14, FR-054)', () => {
     }
   })
 
-  it('body ink and secondary ink clear 4.5:1 on the dark panel', () => {
-    for (const ink of [INK, INK_DIM]) {
-      expect(contrastRatio(ink, PANEL)).toBeGreaterThanOrEqual(4.5)
+  it('bone ink and secondary ink clear 4.5:1 on the stone slab', () => {
+    for (const ink of [BONE, BONE_DIM]) {
+      expect(contrastRatio(ink, SLAB)).toBeGreaterThanOrEqual(4.5)
     }
   })
 
-  it('class-banner text clears 4.5:1 on gold', () => {
-    expect(contrastRatio(CLASS_INK, GOLD)).toBeGreaterThanOrEqual(4.5)
+  it('CTA text clears 4.5:1 on the ember button', () => {
+    expect(contrastRatio(INK_ON_EMBER, EMBER)).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('gold heading text clears 4.5:1 on the dark background', () => {
-    expect(contrastRatio(GOLD, '#0a0f24')).toBeGreaterThanOrEqual(4.5)
+  it('bone heading text clears 4.5:1 on the cavern background', () => {
+    expect(contrastRatio(BONE, CAVERN)).toBeGreaterThanOrEqual(4.5)
   })
 })

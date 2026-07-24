@@ -1,14 +1,103 @@
-/* Page chrome - the "outside UI" that wraps the Royal Heraldry sheet: masthead, the
- * username search, recent chips and the share bar. Arcane Sigil direction (chosen from
- * the chrome gallery): near-black heraldic ground, platinum + serif, a glowing rune mark
- * and ambient indigo/violet drawn from the Arcane tier palette (rankTheme.css).
+/* Page chrome - the "outside UI" that wraps the tomb-slab sheet: the crypt scene
+ * (torches, cobwebs, dust), masthead, the crypt-door search (tombstone input + ember
+ * Summon button), gravestone chips and the share bar. Crypt of Commits direction
+ * (docs/crypt-redesign.md): torch-lit cavern, pixel type, ember + necromantic accents.
  *
  * All presentation is class-based (no inline style) so the strict CSP stays
- * style-src 'self' (SEC-018); motion is gated behind prefers-reduced-motion (NFR-007).
- * Tokens (--hrl-*, --arc-*, --hrl-serif) are defined in index.css :root. */
+ * style-src 'self' (SEC-018); ALL motion is gated behind prefers-reduced-motion
+ * (NFR-007). Tokens (--crypt-*) are defined in index.css :root. */
+
+/* --- The crypt scene (fixed, decorative, aria-hidden) ---------------------- */
+
+.crypt-scene {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* A vignette pressing the corners into darkness plus a faint ember warmth from
+ * above. On the fixed scene layer (not the body background) so scrolling never
+ * repaints it. It sits under the content, so text contrast is unaffected. */
+.crypt-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 50% 35%, transparent 50%, rgba(8, 8, 11, 0.82) 100%),
+    radial-gradient(85% 45% at 50% -8%, rgba(255, 122, 26, 0.07), transparent 60%);
+}
+
+.crypt-scene__torch {
+  position: absolute;
+  top: 14px;
+  width: 44px;
+  height: 121px;
+  background: url('/sprites/torch.png') no-repeat center / contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 -6px 18px rgba(255, 122, 26, 0.4));
+}
+.crypt-scene__torch--left { left: 18px; }
+.crypt-scene__torch--right { right: 18px; transform: scaleX(-1); }
+
+.crypt-scene__web {
+  position: absolute;
+  top: 0;
+  width: 96px;
+  height: 104px;
+  background: url('/sprites/cobweb.png') no-repeat top left / contain;
+  image-rendering: pixelated;
+  opacity: 0.5;
+}
+.crypt-scene__web--left { left: 0; }
+.crypt-scene__web--right { right: 0; transform: scaleX(-1); }
+
+/* Drifting dust motes: hidden unless motion is allowed. */
+.crypt-scene__mote {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crypt-scene__torch { animation: crypt-flicker 2.7s ease-in-out infinite; }
+  .crypt-scene__torch--right { animation-delay: 1.3s; }
+  @keyframes crypt-flicker {
+    0%, 100% { filter: drop-shadow(0 -6px 18px rgba(255, 122, 26, 0.38)); }
+    22% { filter: drop-shadow(0 -6px 13px rgba(255, 122, 26, 0.5)); }
+    45% { filter: drop-shadow(0 -8px 22px rgba(255, 122, 26, 0.32)); }
+    70% { filter: drop-shadow(0 -6px 16px rgba(255, 179, 71, 0.46)); }
+  }
+
+  .crypt-scene__mote {
+    display: block;
+    position: absolute;
+    bottom: -8px;
+    width: 3px;
+    height: 3px;
+    background: rgba(232, 224, 207, 0.5);
+    border-radius: 50%;
+    animation: crypt-drift 14s linear infinite;
+  }
+  .crypt-scene__mote--1 { left: 22%; animation-delay: 0s; }
+  .crypt-scene__mote--2 { left: 55%; animation-delay: 4.5s; animation-duration: 17s; }
+  .crypt-scene__mote--3 { left: 81%; animation-delay: 9s; animation-duration: 12s; }
+  @keyframes crypt-drift {
+    0% { transform: translateY(0); opacity: 0; }
+    12% { opacity: 0.55; }
+    88% { opacity: 0.4; }
+    100% { transform: translateY(-105vh); opacity: 0; }
+  }
+}
+
+/* On narrow screens the torches would crowd the content; the webs stay. */
+@media (max-width: 760px) {
+  .crypt-scene__torch { display: none; }
+}
 
 /* --- Masthead ------------------------------------------------------------- */
+
 .chrome-masthead {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -16,35 +105,65 @@
   gap: 0.9rem;
 }
 
-/* The pixel octocat-die logo mark. It carries the same arcane glow as the title
- * (var(--arc-glow)) - rendered as a drop-shadow bloom since the mark is an image, not
- * text. image-rendering: pixelated keeps the pixel edges crisp at display size. */
+/* The bone d20 logo mark (octocat engraved on the top face), lit by torchlight:
+ * a warm ember bloom plus a faint necromantic underglow from the engraving. */
 .chrome-octo {
-  width: 3.4rem;
-  height: 3.4rem;
+  width: 7rem;
+  height: 7rem;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 7px var(--arc-glow)) drop-shadow(0 0 15px var(--arc-glow));
+  filter:
+    drop-shadow(0 0 6px rgba(255, 122, 26, 0.45))
+    drop-shadow(0 0 14px rgba(255, 122, 26, 0.25))
+    drop-shadow(0 2px 10px rgba(57, 255, 136, 0.22));
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+/* A playful nudge when the visitor pokes the die. */
+.chrome-octo:hover {
+  transform: rotate(-8deg);
+  filter:
+    drop-shadow(0 0 8px rgba(255, 122, 26, 0.6))
+    drop-shadow(0 0 18px rgba(255, 122, 26, 0.35))
+    drop-shadow(0 2px 12px rgba(57, 255, 136, 0.35));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chrome-octo { animation: crypt-die-breathe 5.6s ease-in-out infinite; }
+  @keyframes crypt-die-breathe {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 6px rgba(255, 122, 26, 0.45))
+        drop-shadow(0 0 14px rgba(255, 122, 26, 0.25))
+        drop-shadow(0 2px 10px rgba(57, 255, 136, 0.22));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 8px rgba(255, 122, 26, 0.55))
+        drop-shadow(0 0 18px rgba(255, 122, 26, 0.33))
+        drop-shadow(0 2px 13px rgba(57, 255, 136, 0.32));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome-octo { transition: none; }
+  .chrome-octo:hover { transform: none; }
 }
 
 .chrome-title {
   margin: 0;
-  /* Pixel display wordmark - the returning 16-bit look. Pixelify Sans is self-hosted
-   * under /public/fonts (same-origin, so `font-src 'self'` is untouched). Colour stays
-   * the current platinum (--hrl-gold-bright, #f3f5f8) per the Arcane chrome. */
-  font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  font-family: var(--crypt-pixel);
   font-size: clamp(1.7rem, 5.5vw, 2.75rem);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: 0.02em;
-  color: var(--hrl-gold-bright);
-  /* Chunky pixel drop-shadow + an ambient arcane glow so it sits in the Sigil chrome. */
-  text-shadow: 0 3px 0 #000, 0 0 16px var(--arc-glow);
+  color: var(--crypt-bone);
+  /* Chunky pixel drop + a low ember glow, like carved stone caught by torchlight. */
+  text-shadow: 0 3px 0 var(--crypt-edge-sh), 0 0 18px rgba(255, 122, 26, 0.35);
 }
 
 .chrome-title .amp {
-  color: var(--arc-glow);
+  color: var(--crypt-necro-stroke);
   font-weight: 700;
+  text-shadow: 0 3px 0 var(--crypt-edge-sh), 0 0 14px rgba(57, 255, 136, 0.5);
 }
 
 .chrome-subtitle {
@@ -52,75 +171,95 @@
   font-size: 0.8rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(243, 233, 210, 0.72);
+  color: var(--crypt-bone-dim);
 }
 
 .chrome-link {
-  color: var(--arc-glow);
+  color: var(--crypt-spectral);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .chrome-link:hover {
-  color: var(--hrl-gold-bright);
+  color: var(--crypt-bone);
 }
 
 /* --- Body copy (prompt + transient status) -------------------------------- */
 .chrome-prompt {
-  font-family: var(--hrl-serif);
-  color: rgba(243, 233, 210, 0.85);
+  font-family: var(--crypt-sans);
+  font-style: italic;
+  color: var(--crypt-bone-dim);
+  text-align: center;
 }
 
-/* --- Search: input + roll button ------------------------------------------ */
+/* --- The crypt-door search: tombstone input + ember Summon ------------------ */
 .chrome-label {
+  font-family: var(--crypt-pixel);
   font-size: 0.72rem;
   font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: rgba(243, 233, 210, 0.62);
+  color: var(--crypt-bone-dim);
 }
 
+/* The input is a tombstone slab: arched top, carved (inset) face. */
 .chrome-input {
   flex: 1 1 auto;
   min-width: 0;
-  padding: 0.65rem 0.9rem;
-  font-family: var(--hrl-serif);
+  padding: 0.7rem 1.1rem;
+  font-family: var(--crypt-sans);
   font-size: 0.95rem;
   letter-spacing: 0.02em;
-  color: var(--hrl-ink);
-  background: rgba(20, 18, 40, 0.7);
-  border: 1px solid rgba(129, 140, 248, 0.5);
-  border-radius: 3px;
+  color: var(--crypt-bone);
+  background: linear-gradient(180deg, var(--crypt-slab), var(--crypt-slab-2));
+  border: 2px solid var(--crypt-edge-hi);
+  border-radius: 1.3rem 1.3rem 4px 4px;
+  box-shadow:
+    inset 0 2px 5px var(--crypt-edge-sh),
+    inset 0 -1px 0 var(--crypt-edge-hi);
 }
 
 .chrome-input::placeholder {
-  color: rgba(243, 233, 210, 0.4);
+  color: rgba(179, 172, 157, 0.65);
+  font-style: italic;
 }
 
 .chrome-input:focus {
   outline: none;
-  border-color: var(--arc-glow);
-  box-shadow: 0 0 12px -2px var(--arc-glow);
+  border-color: var(--crypt-spectral);
+  box-shadow:
+    inset 0 2px 5px var(--crypt-edge-sh),
+    0 0 12px -2px var(--crypt-spectral);
 }
 
+/* The primary CTA burns ember-bright: dark ink on torchfire. */
 .chrome-button {
   flex: 0 0 auto;
-  padding: 0.65rem 1.25rem;
-  font-family: var(--hrl-serif);
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
+  padding: 0.7rem 1.3rem;
+  font-family: var(--crypt-pixel);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--hrl-gold-bright);
-  background: linear-gradient(180deg, var(--arc-accent), #312e81);
-  border: 1px solid var(--arc-glow);
-  border-radius: 3px;
-  box-shadow: 0 0 14px -4px var(--arc-glow);
+  color: var(--crypt-ink-on-ember);
+  background: linear-gradient(180deg, var(--crypt-ember-2), var(--crypt-ember));
+  border: 2px solid var(--crypt-edge-sh);
+  border-radius: 4px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.6),
+    0 0 16px -6px var(--crypt-ember);
   cursor: pointer;
 }
 
 .chrome-button:hover:not(:disabled) {
-  box-shadow: 0 0 18px -2px var(--arc-glow);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 236, 200, 0.6),
+    0 0 20px -4px var(--crypt-ember);
+}
+
+.chrome-button:focus-visible {
+  outline: 2px solid var(--crypt-spectral);
+  outline-offset: 2px;
 }
 
 .chrome-button:disabled {
@@ -128,22 +267,146 @@
   cursor: default;
 }
 
-/* --- Recent-username chips ------------------------------------------------- */
+/* --- Gravestone chips (known haunts + recently summoned) ------------------- */
 .chrome-chip {
-  padding: 0.22rem 0.7rem;
-  font-family: var(--hrl-serif);
-  font-size: 0.85rem;
-  letter-spacing: 0.02em;
-  color: var(--hrl-ink);
-  background: rgba(20, 18, 40, 0.6);
-  border: 1px solid rgba(129, 140, 248, 0.35);
-  border-radius: 3px;
+  padding: 0.28rem 0.8rem;
+  font-family: var(--crypt-pixel);
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+  color: var(--crypt-bone);
+  background: linear-gradient(180deg, var(--crypt-slab-2), var(--crypt-slab));
+  border: 1px solid var(--crypt-edge-hi);
+  /* A little gravestone: arched top, planted flat. */
+  border-radius: 0.9rem 0.9rem 2px 2px;
+  box-shadow: inset 0 1px 0 var(--crypt-edge-hi), inset 0 -2px 0 var(--crypt-edge-sh);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+  cursor: pointer;
 }
 
+/* Hovering a gravestone lights its torch. */
 .chrome-chip:hover {
-  border-color: var(--arc-glow);
-  box-shadow: 0 0 10px -2px var(--arc-glow);
+  border-color: var(--crypt-ember);
+  box-shadow:
+    inset 0 1px 0 var(--crypt-edge-hi),
+    inset 0 -2px 0 var(--crypt-edge-sh),
+    0 0 12px -3px var(--crypt-ember);
   transform: translateY(-1px);
 }
+.chrome-chip:focus-visible {
+  outline: 2px solid var(--crypt-spectral);
+  outline-offset: 2px;
+}
 
+@media (prefers-reduced-motion: reduce) {
+  .chrome-chip { transition: none; }
+  .chrome-chip:hover { transform: none; }
+}
+
+/* --- The keeper's credit + page footer -------------------------------------- */
+
+.crypt-keeper {
+  margin: 1.2rem 0 0;
+  text-align: center;
+  font-family: var(--crypt-sans);
+  font-size: 0.85rem;
+  color: var(--crypt-bone-dim);
+}
+.crypt-keeper__name {
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: var(--crypt-pixel);
+  font-size: 0.9rem;
+  color: var(--crypt-necro-stroke);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-shadow: 0 0 10px rgba(57, 255, 136, 0.35);
+}
+.crypt-keeper__name:hover { color: var(--crypt-necro); }
+.crypt-keeper__name:focus-visible {
+  outline: 2px solid var(--crypt-spectral);
+  outline-offset: 2px;
+}
+
+/* Source-code links, page-level (distinct from the subject's profile chip). */
+.chrome-foot {
+  margin-top: 2.2rem;
+  text-align: center;
+  font-family: var(--crypt-pixel);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  color: var(--crypt-bone-dim);
+}
+.chrome-foot a {
+  color: var(--crypt-spectral);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chrome-foot a:hover { color: var(--crypt-bone); }
+
+/* --- The summoning (loading state) ----------------------------------------- */
+
+.crypt-summon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.2rem 0;
+}
+
+.crypt-summon__circle {
+  position: relative;
+  width: 128px;
+  height: 128px;
+}
+
+.crypt-summon__sigil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.crypt-summon__sigil-path {
+  fill: none;
+  stroke: var(--crypt-necro-stroke);
+  stroke-width: 1.5;
+  opacity: 0.85;
+}
+.crypt-summon__sigil-ring {
+  fill: none;
+  stroke: var(--crypt-necro);
+  stroke-width: 1;
+  opacity: 0.4;
+}
+
+.crypt-summon__die {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 58px;
+  height: 64px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px rgba(57, 255, 136, 0.5));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .crypt-summon__sigil { animation: crypt-sigil-spin 9s linear infinite; }
+  @keyframes crypt-sigil-spin {
+    to { transform: rotate(360deg); }
+  }
+  .crypt-summon__sigil-path {
+    stroke-dasharray: 1;
+    animation: crypt-sigil-draw 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes crypt-sigil-draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  .crypt-summon__die { animation: crypt-die-bob 2.2s ease-in-out infinite; }
+  @keyframes crypt-die-bob {
+    0%, 100% { transform: translateY(2px); }
+    50% { transform: translateY(-4px); }
+  }
+}

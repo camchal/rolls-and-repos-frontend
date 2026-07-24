@@ -36,5 +36,8 @@ describe('CSP (FE-13, SEC-017/023)', () => {
     expect(file).toContain('X-Content-Type-Options: nosniff')
     expect(file).toContain('X-Frame-Options: DENY')
     expect(file).toContain('Referrer-Policy: no-referrer')
+    expect(file).toMatch(/Strict-Transport-Security: max-age=\d+; includeSubDomains; preload/)
+    expect(file).toContain('Permissions-Policy:')
+    expect(file).toMatch(/Permissions-Policy:[^\n]*geolocation=\(\)/)
   })
 })

@@ -5,6 +5,8 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { headersFile, metaCsp } from './src/security/csp'
 
+import { cloudflare } from "@cloudflare/vite-plugin";
+
 // The app version - single source of truth is package.json (lockstep with the backend,
 // see CONTRIBUTING.md). Injected as a compile-time constant so it lands in the bundle.
 const appVersion = (JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf-8')) as { version: string }).version
@@ -41,7 +43,7 @@ export default defineConfig(({ mode }) => {
   const apiOrigin = env.VITE_API_BASE_URL || undefined
 
   return {
-    plugins: [react(), tailwindcss(), cspPlugin(apiOrigin)],
+    plugins: [react(), tailwindcss(), cspPlugin(apiOrigin), cloudflare()],
     define: {
       __APP_VERSION__: JSON.stringify(appVersion),
     },
@@ -74,5 +76,5 @@ export default defineConfig(({ mode }) => {
         ],
       },
     },
-  }
+  };
 })

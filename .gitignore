@@ -23,3 +23,8 @@ Thumbs.db
 
 # ── Coverage ─────────────────────────────────────────
 coverage/
+
+# ── Generated art ────────────────────────────────────
+# Raw 1024px sprite generations from scripts/gen-sprites.mjs. Baked/committed
+# sprites live under public/sprites/; the raw source stays out of git.
+art/raw/

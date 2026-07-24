@@ -66,21 +66,21 @@ function RangeTrack({
   const tierCount = thresholds?.length ?? 6
   const tiers = Array.from({ length: tierCount }, (_, i) => i)
   return (
-    <div className="hrl__range-group">
-      <p className="hrl__range-caption">{caption}</p>
-      <ol className="hrl__range-track">
+    <div className="crypt__range-group">
+      <p className="crypt__range-caption">{caption}</p>
+      <ol className="crypt__range-track">
         {tiers.map((i) => {
           const tier = rankTier(i)
           const current = i === currentTier
           return (
-            <li key={i} className={`hrl__range-seg ${tier.className}${current ? ' is-current' : ''}`}>
+            <li key={i} className={`crypt__range-seg ${tier.className}${current ? ' is-current' : ''}`}>
               {current ? (
-                <span className="hrl__range-mark" aria-hidden="true">
+                <span className="crypt__range-mark" aria-hidden="true">
                   &#9650;
                 </span>
               ) : null}
-              <span className="hrl__range-fill" aria-hidden="true" />
-              <span className="hrl__range-cap">{thresholds ? bandLabel(thresholds, i) : tier.name}</span>
+              <span className="crypt__range-fill" aria-hidden="true" />
+              <span className="crypt__range-cap">{thresholds ? bandLabel(thresholds, i) : tier.name}</span>
             </li>
           )
         })}
@@ -98,7 +98,7 @@ export function TierRangeBar({ id, ability }: { id: string; ability: AbilityScor
   // longest streak - each with its own bands and its own marker (FR-030).
   if (ability.components && ability.components.length > 0) {
     return (
-      <div id={id} className="hrl__range hrl__range--multi">
+      <div id={id} className="crypt__range crypt__range--multi">
         {ability.components.map((c) => (
           <RangeTrack
             key={c.metric}
@@ -117,7 +117,7 @@ export function TierRangeBar({ id, ability }: { id: string; ability: AbilityScor
     : (METRIC_NOUNS[ability.drivingMetric] ?? ability.drivingMetric)
 
   return (
-    <div id={id} className="hrl__range">
+    <div id={id} className="crypt__range">
       <RangeTrack caption={caption} thresholds={thresholds} currentTier={ability.unmeasurable ? -1 : ability.tierIndex} />
     </div>
   )

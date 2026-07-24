@@ -30,10 +30,33 @@ export function CharacterResult({ username }: CharacterResultProps) {
 
   if (!username) return null
   if (isPending) {
+    // The summoning: an animated green sigil draws itself around a stone d20 while the
+    // request is in flight (docs/crypt-redesign.md section 4b). The visual is decorative
+    // (aria-hidden); the role="status" text remains the screen-reader channel. All
+    // motion is CSS, gated behind prefers-reduced-motion.
     return (
-      <p role="status" className="chrome-prompt">
-        Rolling the dice for {username}…
-      </p>
+      <div className="crypt-summon">
+        <div className="crypt-summon__circle" aria-hidden="true">
+          <svg className="crypt-summon__sigil" viewBox="0 0 128 128" role="presentation">
+            <circle className="crypt-summon__sigil-ring" cx="64" cy="64" r="60" />
+            <circle className="crypt-summon__sigil-ring" cx="64" cy="64" r="46" />
+            <polygon
+              className="crypt-summon__sigil-path"
+              points="64,8 112.5,36 112.5,92 64,120 15.5,92 15.5,36"
+              pathLength={1}
+            />
+            <polygon
+              className="crypt-summon__sigil-path"
+              points="64,20 102,42 102,86 64,108 26,86 26,42"
+              pathLength={1}
+            />
+          </svg>
+          <img className="crypt-summon__die" src="/sprites/d20.png" alt="" />
+        </div>
+        <p role="status" className="chrome-prompt">
+          Summoning {username} from the crypt…
+        </p>
+      </div>
     )
   }
   if (isError) {

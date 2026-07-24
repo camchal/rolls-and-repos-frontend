@@ -31,7 +31,7 @@
   --jrpg-ink: #eef1ff;
   --jrpg-ink-dim: #aab3e6;
 
-  /* Heraldic + Arcane chrome tokens (Arcane Sigil theme) - shared with the sheet. */
+  /* Legacy heraldic tokens - still referenced by the About page (about.css). */
   --hrl-bg: #0c0b0a;
   --hrl-gold: #d4d9e0;
   --hrl-gold-bright: #f3f5f8;
@@ -42,6 +42,25 @@
   --arc-accent: #4338ca;
   --arc-glow: #818cf8;
   --arc-violet: #9333ea;
+
+  /* Crypt of Commits tokens (docs/crypt-redesign.md section 2). The front page and
+   * character sheet are themed entirely from these. */
+  --crypt-bg: #0b0b0f;            /* cavern black */
+  --crypt-slab: #15151d;          /* stone slab */
+  --crypt-slab-2: #1d1d27;        /* raised slab */
+  --crypt-edge-hi: #33333f;       /* carved stone highlight */
+  --crypt-edge-sh: #08080b;       /* carved stone shadow */
+  --crypt-bone: #e8e0cf;          /* bone / parchment text */
+  --crypt-bone-dim: #b3ac9d;      /* secondary bone text (AA on slab) */
+  --crypt-ember: #ff7a1a;         /* torch ember (primary CTA) */
+  --crypt-ember-2: #ffb347;       /* ember gradient top */
+  --crypt-necro: #39ff88;         /* necromantic green (fills, low opacity) */
+  --crypt-necro-stroke: #5fe08a;  /* necromantic green strokes */
+  --crypt-spectral: #7fd7ff;      /* hover / focus, ghost badges */
+  --crypt-blood: #b41e2e;         /* danger, mythic seal */
+  --crypt-ink-on-ember: #140d05;  /* dark text on the ember CTA (AA) */
+  --crypt-pixel: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  --crypt-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 html,
@@ -50,19 +69,22 @@ body,
   min-height: 100%;
 }
 
+/* The torch-lit crypt: the tiling carved-stone wall sprite over cavern black. The
+ * vignette + ember glow live on the fixed .crypt-scene overlay (chrome.css) so the
+ * body background never needs background-attachment: fixed (a scroll-repaint cost). */
 body {
   margin: 0;
-  color: var(--hrl-ink);
+  color: var(--crypt-bone);
+  font-family: var(--crypt-sans);
   background:
-    radial-gradient(70% 45% at 15% 0%, rgba(129, 140, 248, 0.12), transparent 60%),
-    radial-gradient(60% 45% at 88% 6%, rgba(147, 51, 234, 0.1), transparent 60%),
-    var(--hrl-bg);
-  background-attachment: fixed;
+    url('/sprites/crypt-bg.png') repeat top center / 256px 256px,
+    var(--crypt-bg);
+  image-rendering: pixelated;
 }
 
 /* Pixel display font - used for headings, stat codes, values, class + tier text.
  * Body copy stays in a readable system font for legibility (NFR-007). */
 .font-pixel {
-  font-family: 'Pixelify Sans', ui-monospace, 'Courier New', monospace;
+  font-family: var(--crypt-pixel);
   letter-spacing: 0.02em;
 }

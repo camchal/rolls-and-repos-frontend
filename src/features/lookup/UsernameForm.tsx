@@ -6,13 +6,15 @@ interface UsernameFormProps {
   onSubmit: (username: string) => void
   /** Disables the controls while a lookup is in flight. */
   isPending?: boolean
+  /** Pre-fills the input (a shared link opens with the shared name carved in). */
+  initialValue?: string
 }
 
 const INVALID_MESSAGE =
   'Enter a valid GitHub username: letters, numbers, or single hyphens, up to 39 characters.'
 
-export function UsernameForm({ onSubmit, isPending = false }: UsernameFormProps) {
-  const [value, setValue] = useState('')
+export function UsernameForm({ onSubmit, isPending = false, initialValue = '' }: UsernameFormProps) {
+  const [value, setValue] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
   const inputId = useId()
   const errorId = useId()
@@ -48,7 +50,7 @@ export function UsernameForm({ onSubmit, isPending = false }: UsernameFormProps)
           autoCorrect="off"
           spellCheck={false}
           maxLength={39}
-          placeholder="octocat"
+          placeholder="carve a github username..."
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}
           disabled={isPending}
@@ -59,7 +61,7 @@ export function UsernameForm({ onSubmit, isPending = false }: UsernameFormProps)
           disabled={isPending}
           className="chrome-button"
         >
-          {isPending ? 'Rolling…' : 'Roll character'}
+          {isPending ? 'Summoning…' : 'Summon'}
         </button>
       </div>
       {error && (

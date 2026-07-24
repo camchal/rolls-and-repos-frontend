@@ -184,13 +184,17 @@
   margin: 0.2rem 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  /* Wide enough that "Legendary 17 to 19" never squeezes; on narrow phones the
+   * card's flex-wrap stacks name over range instead of wrapping mid-number. */
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
   gap: 0.5rem;
 }
 .about__tier {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  column-gap: 0.6rem;
   padding: 0.4rem 0.75rem;
   border: 1px solid var(--rank-accent, var(--arc-glow));
   border-radius: 5px;
@@ -200,11 +204,13 @@
   font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.03em;
+  white-space: nowrap;
   color: var(--rank-glow, var(--hrl-gold-bright));
 }
 .about__tier-range {
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: rgba(243, 233, 210, 0.7);
 }
 

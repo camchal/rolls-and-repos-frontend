@@ -1,12 +1,16 @@
-/* Rank-tier theme (ADR-0011, SEC-018).
+/* Rank-tier theme (ADR-0011, SEC-018) - the crypt gemstone ladder.
  *
  * ALL tier colour lives here as CSS classes / custom properties - never as an inline
  * style attribute - so the production CSP can stay `style-src 'self'` without
  * 'unsafe-inline'. Changing the entire rank look is a one-file edit here (FR-057).
  *
+ * Crypt reskin (docs/crypt-redesign.md section 2): each of the six tiers is a gemstone
+ * material. The tier COUNT and ORDER are locked (rankTheme.test.ts); this file only
+ * changes colour/material.
+ *
  * Two variables per tier:
- *   --rank-accent : the solid tier colour. 700-level so WHITE badge text clears WCAG
- *                   AA on it (FE-14); this is the value contrast.test.ts pins.
+ *   --rank-accent : the solid gem colour. Dark enough that WHITE badge text clears
+ *                   WCAG AA on it (FE-14); this is the value contrast.test.ts pins.
  *   --rank-glow   : a brighter companion for glows/box-shadows on the dark theme
  *                   (non-text, no contrast requirement). */
 
@@ -19,20 +23,20 @@
   color: #ffffff;
 }
 
-.rank-tier-0 { --rank-accent: #475569; --rank-glow: #94a3b8; } /* Common    - slate  */
-.rank-tier-1 { --rank-accent: #0f766e; --rank-glow: #2dd4bf; } /* Uncommon  - teal   */
-.rank-tier-2 { --rank-accent: #4338ca; --rank-glow: #818cf8; } /* Rare      - indigo */
-.rank-tier-3 { --rank-accent: #9333ea; --rank-glow: #d8b4fe; } /* Epic      - violet */
-.rank-tier-4 { --rank-accent: #b45309; --rank-glow: #fbbf24; } /* Legendary - amber  */
-.rank-tier-5 { --rank-accent: #be123c; --rank-glow: #fb7185; } /* Mythic    - rose   */
+.rank-tier-0 { --rank-accent: #57534e; --rank-glow: #b8b0a4; } /* Common    - dull bone, matte      */
+.rank-tier-1 { --rank-accent: #3f6e4a; --rank-glow: #7ec98f; } /* Uncommon  - moss / verdigris      */
+.rank-tier-2 { --rank-accent: #1d5d80; --rank-glow: #7fd7ff; } /* Rare      - spectral blue crystal */
+.rank-tier-3 { --rank-accent: #6b21c8; --rank-glow: #c084fc; } /* Epic      - necrotic violet       */
+.rank-tier-4 { --rank-accent: #b45309; --rank-glow: #ffb347; } /* Legendary - ember gold            */
+.rank-tier-5 { --rank-accent: #b41e2e; --rank-glow: #ff5a6e; } /* Mythic    - blood-crimson prism   */
 
 /* "Beyond measure" (FR-017): a stat GitHub couldn't count for a hyper-active account.
- * A distinct cosmic gradient; both stops are dark enough that white text clears AA. */
+ * A distinct spectral gradient; both stops are dark enough that white text clears AA. */
 .beyond-measure {
   background-image: linear-gradient(135deg, #4c1d95, #9d174d);
   color: #ffffff;
 }
 
-/* Beyond measure (FR-017): off the six-tier scale entirely, so a distinct cosmic fuchsia
- * that is none of the tier hues. */
+/* Beyond measure (FR-017): off the six-gem scale entirely, so a ghostly fuchsia that
+ * is none of the gemstone hues. */
 .beyond-measure-card { --rank-accent: #a21caf; --rank-glow: #e879f9; }

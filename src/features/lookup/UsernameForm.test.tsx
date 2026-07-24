@@ -10,7 +10,7 @@ describe('UsernameForm (FE-7)', () => {
     render(<UsernameForm onSubmit={onSubmit} />)
 
     await user.type(screen.getByLabelText(/github username/i), '  octocat  ')
-    await user.click(screen.getByRole('button', { name: /roll character/i }))
+    await user.click(screen.getByRole('button', { name: /summon/i }))
 
     expect(onSubmit).toHaveBeenCalledExactlyOnceWith('octocat')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -23,7 +23,7 @@ describe('UsernameForm (FE-7)', () => {
 
     const input = screen.getByLabelText(/github username/i)
     await user.type(input, 'bad user!')
-    await user.click(screen.getByRole('button', { name: /roll character/i }))
+    await user.click(screen.getByRole('button', { name: /summon/i }))
 
     expect(onSubmit).not.toHaveBeenCalled()
     const alert = screen.getByRole('alert')
@@ -39,7 +39,7 @@ describe('UsernameForm (FE-7)', () => {
 
     const input = screen.getByLabelText(/github username/i)
     await user.type(input, 'bad!')
-    await user.click(screen.getByRole('button', { name: /roll character/i }))
+    await user.click(screen.getByRole('button', { name: /summon/i }))
     expect(screen.getByRole('alert')).toBeInTheDocument()
 
     await user.type(input, 'x')
